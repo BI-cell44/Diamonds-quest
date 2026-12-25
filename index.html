@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La quête des 10 diamants</title>
-<meta name="claude:search" content="Un jeu d'aventure et d'action en 3D dans le navigateur : le héros traverse 15 îles pleines de monstres pour trouver chacun des 10 diamants. Les monstres vaincus donnent des pièces pour acheter des armes, des pouvoirs (feu, fumée, tourbillon, glace, éclair) et des animaux de compagnie qui combattent avec toi. Grandes îles en 3D réalistes avec ombres, arbres et océan, avec un mode hardcore.">
+<meta name="claude:search" content="Un jeu d'aventure et d'action en 3D dans le navigateur : le héros traverse 17 îles pleines de monstres pour trouver chacun des 10 diamants. Les monstres vaincus donnent des pièces pour acheter des armes, des pouvoirs (feu, fumée, tourbillon, glace, éclair) et des animaux de compagnie qui combattent avec toi. Grandes îles en 3D réalistes avec ombres, arbres et océan, avec un mode hardcore.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -66,14 +66,14 @@ kbd{background:#fff;color:#333;border-radius:5px;padding:0 6px;font:800 13px Nun
 <body>
 <header>
 <h1>La quête des 10 diamants</h1>
-<p>Traverse 15 îles pleines de monstres pour trouver chaque diamant.</p>
+<p>Version 1.1 · Traverse 17 îles pleines de monstres pour trouver chaque diamant.</p>
 </header>
 <main>
 <div id="box">
 <div id="wrap">
 <canvas id="g"></canvas>
 <canvas id="c" width="960" height="600"></canvas>
-<canvas id="miniMap" width="300" height="220" role="img" aria-label="Mini-carte : joueur vert, monstres rouges, diamant bleu, objets jaunes, bâtiments gris, sortie blanche, alliés violets" hidden></canvas>
+<canvas id="miniMap" width="300" height="220" role="img" aria-label="Mini-carte : joueur vert, monstres rouges, diamant bleu, objets jaunes, bâtiments gris, sortie blanche, alliés violets, gouffres noirs et cactus orange" hidden></canvas>
 <div id="viewControls" hidden><button type="button" id="bMus" aria-pressed="true">🔊 Son : oui</button><button type="button" id="bFp" aria-pressed="false">👁 Vue : extérieure</button></div>
 <div id="ov" class="ov"><div class="card"><h2>Chargement…</h2><p>Le monde en 3D se prépare.</p></div></div>
 <div id="shop" class="ov hide"></div>
@@ -86,7 +86,7 @@ kbd{background:#fff;color:#333;border-radius:5px;padding:0 6px;font:800 13px Nun
 <div><h3>Pouvoirs</h3><kbd>E</kbd> feu, <kbd>R</kbd> fumée, <kbd>T</kbd> tourbillon, <kbd>G</kbd> glace, <kbd>C</kbd> éclair. Il faut d'abord les acheter à la boutique.</div>
 <div><h3>Habitants</h3>Entre dans une maison par le rond vert devant la porte. Parle à l'habitant : il te donne un cadeau (pièces, potion ou pouvoir). Ressors par le rond vert en bas. Attention, les monstres peuvent te suivre dedans !</div>
 <div><h3>Caisses cachées</h3>Sur chaque île, des caisses sont cachées près des arbres. Marche dessus pour les ouvrir : pièces, potions ou trésor !</div>
-<div><h3>Avancer</h3>Bats tous les monstres d'une île, puis monte dans le bateau à droite. Sur la 15e île, un boss garde le diamant.</div>
+<div><h3>Avancer</h3>Bats tous les monstres d'une île, puis monte dans le bateau à droite. Sur la 17e île, un boss garde le diamant.</div>
 <div><h3>Acheter</h3>Entre dans la boutique du village par sa porte (le rond jaune) : armes, pouvoirs, potions et animaux de compagnie.</div>
 </section>
 </main>
@@ -125,7 +125,7 @@ const TH=[
  {g:'#4a4e88',g2:'#33366a',s:'#7f82b8',sea:'#0e1238',sky:'#1a1d44',n:'Îles de la Nuit'},
  {g:'#f2d24b',g2:'#d8ae2a',s:'#fff1b0',sea:'#3d2a8a',sky:'#ffe680',n:'Îles d’Or'}
 ];
-// thème de chaque île (1 à 15)
+// thème de chaque île (1 à 17)
 const ITH=[
  {n:'Plage des palmiers',ro:[0, 1, 22, 15, 4, 5, 6],mc:['#5fd35f','#ff6b4a','#8a63d2','#eeeadf','#8d8f99','#e2394a','#9ff7f0'],acc:'band',mm:{},pref:[1,0],g:'#5cc85c',g2:'#3fa64a',s:'#f3d99b',sea:'#1e88c8',sky:'#8fd3ff',deco:[0,0,0,1,2,3,3,5]},
  {n:'Forêt des sapins',ro:[23, 18, 2, 3, 4, 5, 6],mc:['#3a8a3a','#8a5a2b','#4a3a2a','#c8b890','#6a5a3a','#2f7a3a','#b8f0c8'],acc:'leaf',mm:{},pref:[0,4],g:'#4f9a3a',g2:'#2f6b2a',s:'#c9b47a',sea:'#1a6a8a',sky:'#a8d8c8',deco:[4,4,4,4,5,1,2,11]},
@@ -143,6 +143,11 @@ const ITH=[
  {n:'Île de la nuit',ro:[6, 18, 2, 3, 4, 5, 6],mc:['#4a3a8a','#3a2a6a','#2a1a4a','#8a8ab8','#3a3a6a','#6a2a8a','#9ff7f0'],acc:'glow',mm:{},pref:[2,6],g:'#4a4e88',g2:'#33366a',s:'#7f82b8',sea:'#0e1238',sky:'#1a1d44',deco:[4,5,12,8,1,11],night:1,tree:'#4a5ab0'},
  {n:'Château du gardien',ro:[21, 3, 2, 21, 4, 5, 6],mc:['#8a8a8a','#6a6a7a','#4a4a5a','#d8d8d0','#7a7a7a','#a03030','#c8d8e8'],acc:'helm',mm:{metalness:.5,roughness:.35},pref:[3,4],g:'#7a7a6a',g2:'#5a5a4a',s:'#a8a090',sea:'#2a3a5a',sky:'#6a6a8a',deco:[18,18,1,1,4,16]}
 ];
+// Deux nouvelles étapes juste avant le gardien, sans modifier les 14 thèmes d'origine.
+ITH.splice(14,0,
+ {...ITH[11],n:'Île des gouffres mobiles',hazard:'pit',g:'#69564c',g2:'#44342e',s:'#bca080',sea:'#344856',sky:'#b8a18e',night:0,deco:[1,1,16,2,5]},
+ {...ITH[3],n:'Île des cactus épineux',hazard:'cactus',g:'#dcb36b',g2:'#bb8840',sky:'#ffe4b2',deco:[14,14,14,14,14,1,2,10]});
+const ISLANDS=ITH.length,BOSS=ISLANDS-1;
 const SHOPT=[[-150,-30,'Armes','Bruno le forgeron','#ff8a3f'],[-52,-78,'Pouvoirs','Lila la magicienne','#c08aff'],[52,-78,'Animaux','Zoé l’éleveuse','#7dffb0'],[150,-30,'Améliorations','Paul le marchand','#5ab4ff']];
 const FLY=new Set([2,5,6,12,22,24]);
 const SPC={7:'#f4f4f4',8:'#222222',9:'#a0602a',10:'#3f9a52',11:'#a8b0c0',12:'#c8d0e0',13:'#ff6a8a',14:'#f4ecd8',15:'#eeeadf',16:'#3a2a2a',17:'#9ff7f0',18:'#7a7a80',19:'#8a5a2b',20:'#ff8a1e',21:'#9a9aa0',22:'#e74c3c',23:'#4aa83a',24:'#d0302a'};
@@ -168,12 +173,13 @@ const POW=[
 ];
 
 /* ---------- sauvegarde ---------- */
-const fresh=()=>({d:0,i:0,coins:0,w:0,own:[0],hpL:0,str:0,arm:0,spd:0,fire:0,smoke:0,spin:0,ice:0,zap:0,pot:1,mag:0,pet:-1,pets:[],petL:0,hc:false});
+const fresh=()=>({layout:17,d:0,i:0,coins:0,w:0,own:[0],hpL:0,str:0,arm:0,spd:0,fire:0,smoke:0,spin:0,ice:0,zap:0,pot:1,mag:0,pet:-1,pets:[],petL:0,hc:false});
 let S;
 const key=hc=>hc?'diam10hc':'diam10';
 function save(){if(S.tr)return;if(isGuest()){try{const o=load(false)||fresh();localStorage.setItem(key(false),JSON.stringify(Object.assign({},S,{d:o.d,i:o.i,hc:false})))}catch(e){}return}try{localStorage.setItem(key(S.hc),JSON.stringify(S))}catch(e){}}
-function load(hc){try{const t=JSON.parse(localStorage.getItem(key(hc)));if(t&&typeof t.d=='number')return Object.assign(fresh(),t,{hc:!!hc})}catch(e){}return null}
-function best(){try{return JSON.parse(localStorage.getItem('diam10best'))}catch(e){return null}}
+function migrateLayout(t){if(t&&t.layout!==17){if(t.i===14)t.i=BOSS;t.layout=17}return t}
+function load(hc){try{const t=migrateLayout(JSON.parse(localStorage.getItem(key(hc))));if(t&&typeof t.d=='number')return Object.assign(fresh(),t,{hc:!!hc})}catch(e){}return null}
+function best(){try{return migrateLayout(JSON.parse(localStorage.getItem('diam10best')))}catch(e){return null}}
 S=load(false)||fresh();
 
 const maxHp=()=>Math.round(100*Math.pow(1.2,S.hpL));
@@ -195,7 +201,7 @@ function beep(f,d,type,v,f2){if(!MUS.on||!AC)return;try{const o=AC.createOscilla
 /* ---------- île ---------- */
 let G,P,PET;
 function rng(seed){let s=(seed*2654435761)%4294967296;return()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
-const gk=()=>S.d*15+S.i;
+const gk=()=>S.d*15+Math.min(S.i,14);
 function inside(x,y,m){const dx=(x-CX)/RX,dy=(y-CY)/RY,t=Math.atan2(dy,dx),r=G.shape(t)*m;return dx*dx+dy*dy<=r*r}
 function clampIn(o,m){if(o.room){const r=o.room.rm;o.x=Math.max(r.x-r.w/2+14,Math.min(r.x+r.w/2-14,o.x));o.y=Math.max(r.y-r.h/2+16,Math.min(r.y+r.h/2-6,o.y));if(o.room.tabs)for(const t of o.room.tabs){const hx=t.w/2+12,hy=t.h/2+12,px=hx-Math.abs(o.x-t.x),py=hy-Math.abs(o.y-t.y);if(px>0&&py>0){if(px<py)o.x=t.x+Math.sign(o.x-t.x||1)*hx;else o.y=t.y+Math.sign(o.y-t.y||1)*hy}}return}m=m||.84;if(!inside(o.x,o.y,m)){const dx=(o.x-CX)/RX,dy=(o.y-CY)/RY,t=Math.atan2(dy,dx),r=G.shape(t)*m;o.x=CX+Math.cos(t)*r*RX;o.y=CY+Math.sin(t)*r*RY}}
 function randIn(R,m){for(let n=0;n<200;n++){const x=CX+(R()*2-1)*RX,y=CY+(R()*2-1)*RY;if(inside(x,y,m))return{x,y}}return{x:CX,y:CY}}
@@ -204,8 +210,8 @@ const SUF=['',' du Nord',' du Sud',' de l’Est',' de l’Ouest',' des brumes','
 function themeOf(d,i){if(S.tr&&S.trTh!=null)return S.trTh;if(i>=14||!d)return i;const o=[...Array(14).keys()],R=rng(d*101+7);for(let j=13;j>0;j--){const q=Math.floor(R()*(j+1));[o[j],o[q]]=[o[q],o[j]]}return o[i]}
 function themeFor(d,i){const t=ITH[themeOf(d,i)],dd=S.tr?0:d;if(!dd)return t;const sh=c=>{const x=new T.Color(c);x.offsetHSL(((dd*37)%9-4)*.012,0,((dd*53)%5-2)*.02);return '#'+x.getHexString()};return Object.assign({},t,{n:t.n+SUF[dd%10],g:sh(t.g),g2:sh(t.g2)})}
 function makeIsland(){
- const k=gk(),R=rng(k*7+3),a=[R()*6,R()*6,R()*6];
- G={k,th:themeFor(S.d,S.i),d:S.d,i:S.i,t:0,mons:[],shots:[],coins:[],fx:[],cleared:false,boss:S.i===14,dia:null,got:false,msg:'',msgT:0,fade:1,smoke:null,revived:false};
+ const k=gk(),R=rng(k*7+3+(S.i===14||S.i===15?70001+S.i*13:0)),a=[R()*6,R()*6,R()*6];
+ G={k,th:themeFor(S.d,S.i),d:S.d,i:S.i,t:0,mons:[],shots:[],coins:[],fx:[],cleared:false,boss:S.i===BOSS,dia:null,got:false,msg:'',msgT:0,fade:1,smoke:null,revived:false};
  {const v=Math.min(1,S.d*.12);G.shape=t=>1+(.07+v*.04)*Math.sin(3*t+a[0])+(.05+v*.03)*Math.sin(5*t+a[1])+(.04+v*.04)*Math.sin(2*t+a[2])}
  G.deco=[];
  for(let j=0;j<95;j++){const p=randIn(R,.82);const dk=G.th.deco,ty=dk[Math.floor(R()*dk.length)];G.deco.push({x:p.x,y:p.y,ty,s:.8+R()*.7,r:R()*6})}
@@ -228,8 +234,23 @@ function makeIsland(){
  const OR={0:8,1:17,2:14,4:13,5:9,7:10,8:3,9:10,10:12,11:7,12:10,13:10,14:6,15:3,16:16,17:18,18:14};
  G.obs=G.deco.filter(d=>OR[d.ty]).map(d=>({x:d.x,y:d.y,r:OR[d.ty]*d.s}));
  P.atShop=false;
+ G.hazards=[];
+ if(G.th.hazard==='cactus'){
+  G.hazards=G.deco.filter(d=>d.ty===14&&Math.hypot(d.x-P.x,d.y-P.y)>95).map(d=>({kind:'cactus',x:d.x,y:d.y,r:Math.max(14,12*d.s),s:d.s}));
+ }
+ if(G.th.hazard==='pit'){
+  const hr=rng(k*31+901);
+  for(let j=0;j<7;j++){
+   for(let tries=0;tries<180;tries++){
+    const p=randIn(hr,.57);
+    if(Math.hypot(p.x-P.x,p.y-P.y)<220||G.blds.some(b=>Math.abs(p.x-b.x)<b.w/2+125&&Math.abs(p.y-b.y)<b.h/2+125)||G.crates.some(c=>Math.hypot(p.x-c.x,p.y-c.y)<120)||G.hazards.some(h=>Math.hypot(h.cx-p.x,h.cy-p.y)<165))continue;
+    G.hazards.push({kind:'pit',cx:p.x,cy:p.y,x:p.x,y:p.y,r:34+hr()*12,phase:hr()*6.28,spd:.65+hr()*.5});break;
+   }
+  }
+ }
+ moveHazards();
  const av=MON.filter(m=>m.u<=k),sc=scale(k);
- const cnt=Math.min(24,5+Math.floor(S.i*.6)+Math.floor(S.d*.8));
+ const cnt=Math.min(24,5+Math.floor(Math.min(S.i,14)*.6)+Math.floor(S.d*.8));
  for(let j=0;j<cnt;j++){
   let ti=av.length-1-Math.floor(Math.pow(R(),.7)*Math.min(av.length,3));if(ti<0)ti=0;
   const pf=G.th.pref.filter(x=>x<av.length);if(pf.length&&R()<.55)ti=pf[Math.floor(R()*pf.length)];
@@ -237,7 +258,7 @@ function makeIsland(){
   G.mons.push(mkMon(av[ti],p.x,p.y,sc,false));
  }
  if(G.boss){const t=av[av.length-1];G.mons.push(mkMon(t,CX+120,CY,sc,true))}
- const sp=[...new Set(G.mons.map(m=>m.mid))].slice(0,2).map(x=>SPN[x]);G.msg=G.boss?'Île 15 : le gardien du diamant est là !':'Île '+(S.i+1)+' : attention aux '+sp.join(' et ')+' !';G.msgT=2.5;
+ const sp=[...new Set(G.mons.map(m=>m.mid))].slice(0,2).map(x=>SPN[x]);G.msg=G.boss?'Île 17 : le gardien du diamant est là !':G.th.hazard==='pit'?'Attention aux gouffres mobiles !':G.th.hazard==='cactus'?'Les cactus épineux blessent au contact !':'Île '+(S.i+1)+' : attention aux '+sp.join(' et ')+' !';G.msgT=2.5;
  G.mons.forEach((m,j)=>m.id=j);
  music(G.boss||G.th.night||/volcan|nuit|château/i.test(G.th.n)?'dark':'game');
  if(window.THREE)build3D();
@@ -469,8 +490,26 @@ function monTick(dt,pOK){
  }
  return 0;
 }
+function moveHazards(){
+ if(isGuest())return;
+ for(const h of G.hazards||[])if(h.kind==='pit'){
+  const a=G.t*h.spd+h.phase;h.x=h.cx+Math.cos(a)*48;h.y=h.cy+Math.sin(a*1.25)*32;
+ }
+}
+function hazardContact(o){
+ if(o.room||o.ko||o.inv>0||G.got||mode!=='play')return;
+ for(const h of G.hazards||[]){
+  const dx=o.x-h.x,dy=o.y-h.y,d=Math.hypot(dx,dy),pit=h.kind==='pit';
+  if(d>(pit?h.r*.82:h.r+14))continue;
+  const nx=d>.01?dx/d:1,ny=d>.01?dy/d:0,dm=(pit?22:12)*Math.pow(scale(G.k),.5)*(S.hc?1.4:1);
+  if(pit){o.x=h.x+nx*(h.r+18);o.y=h.y+ny*(h.r+18);o.fallT=.4}
+  if(o===P){hitPlayer(dm,nx,ny);if(mode==='play')say(pit?'Attention, tu es tombé dans un gouffre !':'Aïe ! Les épines du cactus !',1.5)}
+  else localHurt(o,dm,nx,ny);
+  return;
+ }
+}
 function update(dt){
- G.t+=dt;G.msgT-=dt;
+ G.t+=dt;G.msgT-=dt;moveHazards();P.fallT=Math.max(0,(P.fallT||0)-dt);
  const ar=!isLocal();let ix=(ar&&keys.arrowright||keys.d?1:0)-(ar&&keys.arrowleft||keys.a||keys.q?1:0);
  let iy=(ar&&keys.arrowdown||keys.s?1:0)-(ar&&keys.arrowup||keys.w||keys.z?1:0);
  if(joy.on&&Math.hypot(joy.x,joy.y)>.15){ix=joy.x;iy=joy.y}
@@ -483,6 +522,7 @@ function update(dt){
  else{const r=P.room.rm;if(P.y>r.y+r.h/2-20&&Math.abs(P.x-r.x)<34){exitHouse();return}if(P.room.tabs){let near=-1;for(const t of P.room.tabs)if(Math.abs(P.x-t.x)<t.w/2+10&&P.y>t.y&&P.y-t.y<t.h/2+34)near=t.sec;if(near>=0&&P.atTab!==near){P.atTab=near;G.sec=near;toggleShop(true);return}if(near<0)P.atTab=-1}else if(!P.room.vis&&Math.hypot(P.x-r.x,P.y-(r.y-r.h/2+50))<60){visit(P.room);return}}
  if(sb&&!P.room){const dd=Math.hypot(P.x-sb.x,P.y-(sb.y+sb.h/2+18));if(dd<34&&!P.atShop){P.atShop=true;enterHouse(sb);return}if(dd>60)P.atShop=false}
  P.cd-=dt;P.inv-=dt;P.sw-=dt;P.pc=P.pc.map(c=>c-dt);
+ hazardContact(P);if(mode!=='play')return;
  if((keys[' ']||atkHeld||(isLocal()&&near(heroReach(WEAPONS[S.w]))))&&P.cd<=0&&P.spinT<=0)attack();
  if(isLocal())updLocal(dt);
  if(P.spinT>0){P.spinT-=dt;P.spinTick-=dt;P.rot+=dt*22;
@@ -565,8 +605,8 @@ function die(){
  if(isGuest()){S.coins=0;save();P.hp=maxHp();P.room=null;P.x=CX-RX*.62;P.y=CY;P.inv=2;G.fade=.8;beep(200,.6,'sawtooth',.07,50);say('Tu es tombé ! Tu perds tes pièces et tu reviens au village.',3.5);return}
  mode='msg';beep(200,.6,'sawtooth',.07,50);
  if(S.hc){
-  const b=best(),sc=S.d*15+S.i;let rec='';
-  if(!b||sc>b.d*15+b.i){try{localStorage.setItem('diam10best',JSON.stringify({d:S.d,i:S.i}))}catch(e){}rec='<p><b>Nouveau record !</b></p>'}
+  const b=best(),sc=S.d*ISLANDS+S.i;let rec='';
+  if(!b||sc>b.d*ISLANDS+b.i){try{localStorage.setItem('diam10best',JSON.stringify({layout:17,d:S.d,i:S.i}))}catch(e){}rec='<p><b>Nouveau record !</b></p>'}
   const where=`diamant ${S.d+1}, île ${S.i+1}`;
   try{localStorage.removeItem(key(true))}catch(e){}
   overlay(`<h2>Partie terminée</h2><p>En mode hardcore, on n'a qu'une seule vie. Tu es allé jusqu'au ${where}.</p>${rec}<p><small>Ta partie hardcore est effacée. Ta partie normale, elle, est toujours là.</small></p>`,[
@@ -582,7 +622,7 @@ function die(){
 }
 function victory(){
  mode='msg';
- overlay(`<h2>Victoire !</h2><p>${dias()}</p><p>Tu as trouvé les 10 diamants et traversé 150 îles. Tu es un vrai héros !</p>${S.hc?'<p><b>Et en mode hardcore, en plus ! Incroyable !</b></p>':''}`,[['Rejouer depuis le début',()=>startNew(S.hc)]]);
+ overlay(`<h2>Victoire !</h2><p>${dias()}</p><p>Tu as trouvé les 10 diamants et traversé 170 îles. Tu es un vrai héros !</p>${S.hc?'<p><b>Et en mode hardcore, en plus ! Incroyable !</b></p>':''}`,[['Rejouer depuis le début',()=>startNew(S.hc)]]);
 }
 
 /* ---------- boutique ---------- */
@@ -683,7 +723,7 @@ function menu(){
  b.push(['Mode entraînement',trainMenu,'tr']);
  b.push(['Multijoueur',mpMenu,'mp']);
  b.push(['Voir l’histoire',()=>playIntro(menu),'alt']);
- overlay(`<h2>Prêt pour l'aventure ?</h2><p>Trouve les <b>10 diamants</b>. Pour chacun, tu dois traverser <b>15 îles</b> pleines de monstres.</p><p>Les monstres te donnent des pièces. Dépense-les à la boutique pour acheter des armes, des pouvoirs magiques et des animaux de compagnie. Attention, les monstres deviennent de plus en plus forts !</p><p><b>Mode hardcore :</b> les monstres ont 2 fois plus de vie, tapent plus fort et vont plus vite, mais donnent plus de pièces. Tu n'as qu'<b>une seule vie</b> : si tu meurs, tout est perdu.</p>${r?`<p><small>Record hardcore : diamant ${r.d+1}, île ${r.i+1}</small></p>`:''}<p><small>Ta partie est sauvegardée automatiquement sur cet appareil.</small></p>`,b);
+ overlay(`<h2>Prêt pour l'aventure ?</h2><p>Trouve les <b>10 diamants</b>. Pour chacun, tu dois traverser <b>17 îles</b> pleines de monstres.</p><p>Les monstres te donnent des pièces. Dépense-les à la boutique pour acheter des armes, des pouvoirs magiques et des animaux de compagnie. Attention, les monstres deviennent de plus en plus forts !</p><p><b>Mode hardcore :</b> les monstres ont 2 fois plus de vie, tapent plus fort et vont plus vite, mais donnent plus de pièces. Tu n'as qu'<b>une seule vie</b> : si tu meurs, tout est perdu.</p>${r?`<p><small>Record hardcore : diamant ${r.d+1}, île ${r.i+1}</small></p>`:''}<p><small>Ta partie est sauvegardée automatiquement sur cet appareil.</small></p>`,b);
 }
 
 /* ================= 3D ================= */
@@ -771,9 +811,27 @@ function build3D(){
  const sail=new T.Mesh(new T.ShapeGeometry(new T.Shape([new T.Vector2(0,0),new T.Vector2(3,0),new T.Vector2(0,4.2)])),new T.MeshStandardMaterial({color:'#ffffff',roughness:.9,side:T.DoubleSide}));sail.position.set(.1,1.4,0);b.add(sail);G.sailO=sail;
  mk(b,'box',M('#e74c3c'),-.7,5.6,0,1.3,.7,.05);
  const glow=mk(b,'ring',new T.MeshBasicMaterial({color:'#fff27a',transparent:true,opacity:.7,side:T.DoubleSide,depthWrite:false}),0,.6,0,5.5);glow.rotation.x=-Math.PI/2;G.glowO=glow;
+ buildHazards();
  buildPlayer();
  for(const b of G.blds)buildHouse(b);
  if(camT)camT.set(wx(P.x),0,wz(P.y));
+}
+function buildHazards(){
+ for(const h of G.hazards){
+  const g=new T.Group();g.position.set(wx(h.x),GY,wz(h.y));isl.add(g);h.o3=g;
+  if(h.kind==='pit'){
+   const r=h.r*U;
+   // Rebord rocheux, parois sombres et centre noir, lisibles des deux points de vue.
+   for(const [factor,col,y] of [[1.14,'#5e3b25',.08],[1.04,'#ba7643',.095],[.92,'#3b2521',.11],[.75,'#15141b',.125],[.52,'#080911',.14]]){
+    const disk=mk(g,'circ',B(col,{side:T.DoubleSide}),0,y,0,r*factor);disk.rotation.x=-Math.PI/2;
+   }
+   for(let j=0;j<12;j++){const a=j*Math.PI/6;mk(g,'dod',M(j%2?'#8f5a37':'#a87951',{flatShading:true}),Math.cos(a)*r*1.03,.19,Math.sin(a)*r*1.03,.32,.28,.32)}
+  }else{
+   const r=h.r*U;
+   const ring=mk(g,'ring',B('#ffad45',{side:T.DoubleSide,transparent:true,opacity:.65,depthWrite:false}),0,.08,0,r);ring.rotation.x=-Math.PI/2;
+   for(let j=0;j<12;j++){const a=j*2.39996;const spike=mk(g,'cone',M('#ffe2a2'),Math.cos(a)*.5*h.s,(.6+j%5*.53)*h.s,Math.sin(a)*.5*h.s,.07*h.s,.5*h.s,.07*h.s);spike.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(Math.cos(a),.25,Math.sin(a)).normalize())}
+  }
+ }
 }
 let SIGN,PLANK;
 function plankTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
@@ -1132,6 +1190,7 @@ function proj(x,y,h){tv.set(wx(x),h,wz(y)).project(cam);if(tv.z>1)return{x:-9999
 function sync3D(dt){
  if(G.blds)for(const b of G.blds)if(b.rmG)b.rmG.visible=P.room===b;
  FR++;const t=G.t;
+ for(const h of G.hazards)if(h.o3)h.o3.position.set(wx(h.x),GY,wz(h.y));
  const pa=sea.geometry.attributes.position,ar=pa.array;
  for(let j=0;j<ar.length;j+=3)ar[j+1]=Math.sin(seaBase[j]*.15+t*1.4)*.25+Math.cos(seaBase[j+2]*.18+t*1.1)*.25-.3;
  pa.needsUpdate=true;
@@ -1141,7 +1200,7 @@ function sync3D(dt){
  // joueur
  if(playerO.userData.w!==S.w||playerO.userData.ci!==HC[MYC()])buildPlayer();
  syncHeroes(dt);
- playerO.position.set(wx(P.x),GY,wz(P.y));
+ playerO.position.set(wx(P.x),GY-Math.sin(Math.PI*(P.fallT||0)/.4)*1.3,wz(P.y));
  const ud=playerO.userData;
  playerO.rotation.y=P.spinT>0?P.rot:Math.atan2(P.fx,P.fy);
  ud.body.position.y=Math.abs(Math.sin(P.step))*.15;
@@ -1206,7 +1265,7 @@ function sync3D(dt){
  G.camZ=(G.camZ||0)+((Math.min(30,Math.max(0,(spr-200)*U*.9)))-(G.camZ||0))*Math.min(1,dt*2);
  const tx=wx(cx0),tz=wz(cy0);
  camT.x+=(tx-camT.x)*Math.min(1,dt*3);camT.z+=(tz-camT.z)*Math.min(1,dt*3);
- if(fpOn()){const a=P.ang!=null?P.ang:Math.atan2(P.fy,P.fx),bob=Math.abs(Math.sin(P.step))*.12;cam.fov=70;cam.near=.3;cam.updateProjectionMatrix();cam.position.set(wx(P.x)-Math.cos(a)*.3,GY+3.2+bob,wz(P.y)-Math.sin(a)*.3);cam.lookAt(wx(P.x)+Math.cos(a)*10,GY+2.4,wz(P.y)+Math.sin(a)*10)}
+ if(fpOn()){const a=P.ang!=null?P.ang:Math.atan2(P.fy,P.fx),bob=Math.abs(Math.sin(P.step))*.12;cam.fov=70;cam.near=.3;cam.updateProjectionMatrix();cam.position.set(wx(P.x)-Math.cos(a)*.3,GY+3.2+bob-Math.sin(Math.PI*(P.fallT||0)/.4)*1.3,wz(P.y)-Math.sin(a)*.3);cam.lookAt(wx(P.x)+Math.cos(a)*10,GY+2.4,wz(P.y)+Math.sin(a)*10)}
  else{if(cam.fov!==42){cam.fov=42;cam.near=1;cam.updateProjectionMatrix()}cam.position.set(camT.x,36+G.camZ,camT.z+36+G.camZ);cam.lookAt(camT.x,0,camT.z+2)}sun.position.set(camT.x-30,60,camT.z+25);sun.target.position.set(camT.x,0,camT.z);
  ren.render(scene,cam);
  if(fpOn()&&mode==='play')renderViewWeapon();
@@ -1226,8 +1285,8 @@ function drawHUD(){
  ctx.fillStyle='rgba(10,30,50,.72)';ctx.beginPath();ctx.roundRect(10,252,170,26,8);ctx.fill();ctx.fillStyle='#e8c38a';ctx.fillText('Caisses cachées : '+G.crGot+' / '+G.crTot,20,270);if(NET){ctx.fillStyle='rgba(10,30,50,.72)';ctx.beginPath();ctx.roundRect(10,284,170,26,8);ctx.fill();ctx.fillStyle='#8fd8ff';ctx.fillText((NET.code?'Code '+NET.code+' · ':'')+netN()+' joueur'+(netN()>1?'s':''),20,302)}ctx.fillStyle='#fff';
  ctx.fillText(S.pet>=0?(PET&&PET.dead?'Animal K.O.':PETS[S.pet].n):'Pas d’animal',226,40);
  ctx.textAlign='center';if(S.hc)ctx.fillStyle='#ff6a6a';if(S.tr)ctx.fillStyle='#7dffb0';
- if(NET)ctx.fillStyle='#8fd8ff';ctx.fillText((NET?'MULTI ×'+netN()+' · ':'')+(S.hc?'HARDCORE · ':'')+(S.tr?'ENTRAÎNEMENT · ':'')+G.th.n+' · île '+(G.i+1)+' / 15',W/2,20);ctx.fillStyle='#fff';
- for(let j=0;j<15;j++){const x=W/2-140+j*20;circ(x,36,6,j<G.i?'#ffd23f':j===G.i?'#fff':'rgba(255,255,255,.25)');if(j===14)diamond(x,36,6,j<=G.i?'#7df9ff':'rgba(125,249,255,.4)')}
+ if(NET)ctx.fillStyle='#8fd8ff';ctx.fillText((NET?'MULTI ×'+netN()+' · ':'')+(S.hc?'HARDCORE · ':'')+(S.tr?'ENTRAÎNEMENT · ':'')+G.th.n+' · île '+(G.i+1)+' / '+ISLANDS,W/2,20);ctx.fillStyle='#fff';
+ for(let j=0;j<ISLANDS;j++){const x=W/2-160+j*20;circ(x,36,6,j<G.i?'#ffd23f':j===G.i?'#fff':'rgba(255,255,255,.25)');if(j===BOSS)diamond(x,36,6,j<=G.i?'#7df9ff':'rgba(125,249,255,.4)')}
  for(let j=0;j<10;j++)diamond(W-200+j*14,18,6,j<S.d?'#7df9ff':'rgba(255,255,255,.22)');
  circ(W-196,38,7,'#ffcf3f');ctx.textAlign='left';ctx.fillStyle='#ffcf3f';ctx.font='800 15px Nunito,sans-serif';ctx.fillText(S.coins+' pièces',W-184,43);
  ctx.textAlign='right';ctx.fillStyle='#cfe';ctx.font='800 12px Nunito,sans-serif';ctx.fillText(WEAPONS[S.w].n,W-14,43);
@@ -1258,6 +1317,7 @@ function drawMiniMap(){
  }else{
   for(const [m,col] of [[1,G.th.s],[.87,G.th.g]]){c.beginPath();for(let j=0;j<=96;j++){const a=j/96*Math.PI*2,k=G.shape(a)*m,x=X(CX+Math.cos(a)*RX*k),y=Y(CY+Math.sin(a)*RY*k);if(!j)c.moveTo(x,y);else c.lineTo(x,y)}c.closePath();c.fillStyle=col;c.fill()}
   for(const o of G.obs)dot(o.x,o.y,Math.max(1.2,o.r*sc),'#31483a',null);
+  for(const h of G.hazards)dot(h.x,h.y,Math.max(3,h.r*sc),h.kind==='pit'?'#17121f':'#ff9b30','#ffe19a');
   for(const b of G.blds){rect(b.x,b.y,b.w,b.h,b.shop?'#d4ab58':'#9b9b9b','#28323a');dot(b.x,b.y+b.h/2+16,2.4,b.shop?'#ffe35a':'#b8e4ba')}
   for(const o of G.crates)if(!o.open)mark(o.x,o.y,'#ffb345',3.3);
   for(const o of G.coins)dot(o.x,o.y,2.2,'#ffda45');
@@ -1272,8 +1332,9 @@ function drawMiniMap(){
  c.restore();
  c.fillStyle='#102332';c.fillRect(0,177,mw,43);c.font='bold 12px sans-serif';c.textBaseline='middle';c.textAlign='left';
  const legend=[['#73ff87','Joueur'],['#ff4141','Monstres'],['#63e9ff','Diamant'],['#ffb345','Objets'],['#ffffff','Sortie'],['#bfb2ff','Alliés']];
+
  legend.forEach(([col,label],i)=>{const x=8+i%3*98,y=188+Math.floor(i/3)*18;c.fillStyle=col;c.beginPath();c.arc(x+5,y,4,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.fillText(label,x+14,y)});
- c.fillStyle='#fff';c.fillText(room?(room.shop?'Boutique':'Maison'):'Île '+(G.i+1),8,10);
+ c.fillStyle='#fff';c.fillText(room?(room.shop?'Boutique':'Maison'):'Île '+(G.i+1)+(G.th.hazard==='pit'?' · Gouffres noirs':G.th.hazard==='cactus'?' · Cactus orange':''),8,10);
 }
 function draw2D(){
  ctx.clearRect(0,0,W,H);
@@ -1312,7 +1373,7 @@ function loadPeer(){
 }
 const CODEL='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:4},()=>CODEL[Math.floor(Math.random()*CODEL.length)]).join('');
-const PID=c=>'quete-10-diamants-'+c;
+const PID=c=>'quete-10-diamants-v17-'+c;
 function mpErr(t){NET&&NET.peer&&NET.peer.destroy();NET=null;RH.clear();mode='menu';overlay(`<h2>Multijoueur</h2><p>${t}</p>`,[['Retour',menu]])}
 function mpMenu(){
  mode='menu';
@@ -1416,6 +1477,8 @@ function guestMsg(o){
   return;
  }
  if(o.t==='st'){
+  if(o.d!==G.d||o.i!==G.i)return;
+  for(const [j,a] of (o.hz||[]).entries()){const h=G.hazards[j];if(h&&Number.isFinite(a[0])&&Number.isFinite(a[1])){h.x=a[0];h.y=a[1]}}
   NET.np=o.np|0||1;
   const ids=new Set();
   for(const a of (o.m||[])){ids.add(a[0]);const m=G.mons.find(x=>x.id===a[0]);if(!m)continue;m.tx=a[1];m.ty=a[2];m.hp=a[3];m.mhp=a[4];if(a[5])m.frz=Math.max(m.frz,.15);if(a[6])m.hit=.12;m.hide=!!a[7]}
@@ -1450,7 +1513,7 @@ function netTick(dt){
  if(NET.host){
   if(!NET.conns.size)return;
   const R2=v=>Math.round(v);
-  const st={t:'st',np:mpN(),cl:G.cleared?1:0,
+  const st={t:'st',d:G.d,i:G.i,hz:G.hazards.map(h=>[R2(h.x),R2(h.y)]),np:mpN(),cl:G.cleared?1:0,
    m:G.mons.map(m=>[m.id,R2(m.x),R2(m.y),Math.ceil(m.hp),Math.ceil(m.mhp),m.frz>0?1:0,m.hit>0?1:0,m.room?1:0]),
    s:G.shots.filter(s=>s.en).map(s=>[R2(s.x),R2(s.y),R2(s.vx),R2(s.vy),s.c==='#ff3ca0'?1:0]),
    dia:G.dia&&!G.got?[R2(G.dia.x),R2(G.dia.y)]:0,
@@ -1532,7 +1595,7 @@ function updLocal(dt){
   if(r.room!==P.room){r.room=P.room;r.x=P.x+(r.ci-2)*30;r.y=P.y+10}
   let [ix,iy]=localIn(r);const l=Math.hypot(ix,iy);
   if(l>.1){const m=Math.min(1,l);ix/=l;iy/=l;r.x+=ix*speed()*m*dt;r.y+=iy*speed()*m*dt;r.fx=ix;r.fy=iy}
-  clampIn(r,.86);collide(r,14);leash(r);
+  clampIn(r,.86);collide(r,14);leash(r);r.fallT=Math.max(0,(r.fallT||0)-dt);hazardContact(r);if(r.ko)continue;
   if(r.cd<=0){const tg=nearFrom(r,heroReach(WEAPONS[S.w]));if(tg)heroAttack(r,tg)}
   if(G.dia&&!G.got&&Math.hypot(r.x-G.dia.x,r.y-G.dia.y)<30)gotDiamond();
  }
@@ -1717,7 +1780,7 @@ function musTick(){
 let last=0;
 function loop(t){
  const dt=Math.min(.033,(t-last)/1000||0);last=t;
- if(mode==='play')update(dt);else{G.t+=dt;if(isHost()&&!isLocal()&&mode!=='menu')hostPaused(dt)}
+ if(mode==='play')update(dt);else{G.t+=dt;moveHazards();if(isHost()&&!isLocal()&&mode!=='menu')hostPaused(dt)}
  if(NET)netTick(dt);
  G.fade=Math.max(0,G.fade-dt*2);
  sync3D(dt);draw2D();
