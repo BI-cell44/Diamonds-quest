@@ -30,8 +30,6 @@ button:disabled{opacity:.45;cursor:default}
 button.hc{background:#c0392b;color:#fff;box-shadow:0 4px 0 #6e1a10}
 button.mp{background:#2f6fd6;color:#fff;box-shadow:0 4px 0 #1a3f80}
 #mpcode{font:800 28px Nunito,sans-serif;text-transform:uppercase;letter-spacing:6px;text-align:center;width:180px;padding:8px;border-radius:12px;border:3px solid #2f6fd6;margin:6px auto;display:block}
-button.tr{background:#2fa84f;color:#fff;box-shadow:0 4px 0 #1b6a30}
-.trg{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.trg button{font-size:14px;padding:8px}
 button.alt{background:#e7dcc3;box-shadow:0 4px 0 #a99b7c}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 #pad{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
@@ -166,7 +164,7 @@ const POW=[
 const fresh=()=>({d:0,i:0,coins:0,w:0,own:[0],hpL:0,str:0,arm:0,spd:0,fire:0,smoke:0,spin:0,ice:0,zap:0,pot:1,mag:0,pet:-1,pets:[],petL:0,hc:false});
 let S;
 const key=hc=>hc?'diam10hc':'diam10';
-function save(){if(S.tr)return;if(isGuest()){try{const o=load(false)||fresh();localStorage.setItem(key(false),JSON.stringify(Object.assign({},S,{d:o.d,i:o.i,hc:false})))}catch(e){}return}try{localStorage.setItem(key(S.hc),JSON.stringify(S))}catch(e){}}
+function save(){if(isGuest()){try{const o=load(false)||fresh();localStorage.setItem(key(false),JSON.stringify(Object.assign({},S,{d:o.d,i:o.i,hc:false})))}catch(e){}return}try{localStorage.setItem(key(S.hc),JSON.stringify(S))}catch(e){}}
 function load(hc){try{const t=JSON.parse(localStorage.getItem(key(hc)));if(t&&typeof t.d=='number')return Object.assign(fresh(),t,{hc:!!hc})}catch(e){}return null}
 function best(){try{return JSON.parse(localStorage.getItem('diam10best'))}catch(e){return null}}
 S=load(false)||fresh();
@@ -196,8 +194,8 @@ function clampIn(o,m){if(o.room){const r=o.room.rm;o.x=Math.max(r.x-r.w/2+14,Mat
 function randIn(R,m){for(let n=0;n<200;n++){const x=CX+(R()*2-1)*RX,y=CY+(R()*2-1)*RY;if(inside(x,y,m))return{x,y}}return{x:CX,y:CY}}
 
 const SUF=['',' du Nord',' du Sud',' de l’Est',' de l’Ouest',' des brumes',' du couchant',' de l’aube',' des tempêtes',' des étoiles'];
-function themeOf(d,i){if(S.tr&&S.trTh!=null)return S.trTh;if(i>=NI-1||!d)return i;const o=[...Array(NI-1).keys()],R=rng(d*101+7);for(let j=NI-2;j>0;j--){const q=Math.floor(R()*(j+1));[o[j],o[q]]=[o[q],o[j]]}return o[i]}
-function themeFor(d,i){const t=ITH[themeOf(d,i)],dd=S.tr?0:d;if(!dd)return t;const sh=c=>{const x=new T.Color(c);x.offsetHSL(((dd*37)%9-4)*.012,0,((dd*53)%5-2)*.02);return '#'+x.getHexString()};return Object.assign({},t,{n:t.n+SUF[dd%10],g:sh(t.g),g2:sh(t.g2)})}
+function themeOf(d,i){if(i>=NI-1||!d)return i;const o=[...Array(NI-1).keys()],R=rng(d*101+7);for(let j=NI-2;j>0;j--){const q=Math.floor(R()*(j+1));[o[j],o[q]]=[o[q],o[j]]}return o[i]}
+function themeFor(d,i){const t=ITH[themeOf(d,i)],dd=d;if(!dd)return t;const sh=c=>{const x=new T.Color(c);x.offsetHSL(((dd*37)%9-4)*.012,0,((dd*53)%5-2)*.02);return '#'+x.getHexString()};return Object.assign({},t,{n:t.n+SUF[dd%10],g:sh(t.g),g2:sh(t.g2)})}
 function makeIsland(){
  const k=gk(),R=rng(k*7+3),a=[R()*6,R()*6,R()*6];
  G={k,th:themeFor(S.d,S.i),d:S.d,i:S.i,t:0,mons:[],shots:[],coins:[],fx:[],cleared:false,boss:S.i===NI-1,dia:null,got:false,msg:'',msgT:0,fade:1,smoke:null,revived:false};
@@ -269,7 +267,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=0;atkHeld=false});
 function renderPad(){
  const b=[`<button class="atk" id="bAtk">Frapper (Espace)</button>`];
  POW.forEach((p,j)=>{if(S[p.id])b.push(`<button class="pw" data-pw="${j}">${p.b} (${p.k.toUpperCase()})</button>`)});
- b.push(`<button class="pot" id="bPot">Potion (F)</button>`);if(S.tr)b.push(`<button class="alt" id="bQuit">Quitter l'entraînement</button>`);if(NET)b.push(`<button class="mp" id="bMq">Quitter le multijoueur</button>`);
+ b.push(`<button class="pot" id="bPot">Potion (F)</button>`);if(NET)b.push(`<button class="mp" id="bMq">Quitter le multijoueur</button>`);
  const pad=$('pad');pad.innerHTML=b.join('');
  const a=$('bAtk');
  a.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();atkHeld=true});
@@ -277,7 +275,6 @@ function renderPad(){
  pad.querySelectorAll('[data-pw]').forEach(x=>x.onclick=()=>{initAudio();usePow(+x.dataset.pw)});
  $('bPot').onclick=()=>{initAudio();potion()};
  if(NET)$('bMq').onclick=()=>{if(mode==='play')mpQuit()};
- if(S.tr)$('bQuit').onclick=()=>{if(mode!=='play')return;S=load(false)||fresh();P=null;makeIsland();renderPad();menu()};
 }
 function cpos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 const TB=[{x:W-64,y:80,id:'fp'},{x:W-24,y:80,id:'mu'}];
@@ -392,7 +389,6 @@ function potion(){
  txt(P.x,P.y,'+vie','#ff8fd8',4.5);beep(600,.25,'sine',.06,1200);
 }
 function nextIsland(){
- if(S.tr){P.hp=maxHp();makeIsland();say('Les monstres sont revenus !',2);beep(440,.1,'triangle',.05,660);return}
  if(!G.boss)S.i++;
  save();
  if(S.d>=10){victory();return}
@@ -547,16 +543,14 @@ function hitPlayer(dm,kx,ky){
 function gotDiamond(){
  if(isHost())NET.send({t:'dia'});
  G.got=true;G.cleared=true;G.dia=null;G.mons=[];G.shots=[];
- if(!S.tr){S.d++;S.i=0;save()}
+ S.d++;S.i=0;save()
  P.hp=maxHp();
  for(let j=0;j<40;j++)G.fx.push({ty:'p',x:P.x,y:P.y,z:2,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,vz:6+Math.random()*12,t:0,c:j%2?'#7df9ff':'#ffffff'});
  [523,659,784,1047].forEach((f,j)=>setTimeout(()=>beep(f,.25,'square',.06),j*140));
  mode='msg';
- if(S.tr){overlay(`<h2>Bravo !</h2><p>Tu as battu le gardien du diamant. En entraînement, le diamant ne compte pas. Prends le bateau pour recommencer.</p>`,[['Continuer',()=>{hideOv();mode='play'}]]);return}
  overlay(`<h2>Diamant ${S.d} trouvé !</h2><p>${dias()}</p><p>${S.d<10?'Plus que '+(10-S.d)+' diamant'+(10-S.d>1?'s':'')+' à trouver. Les prochaines îles seront plus dangereuses !':'Tu as les 10 diamants !'}</p><p><small>Passe à la boutique avant de prendre le bateau.</small></p>`,[['Continuer',()=>{hideOv();mode='play';if(S.d>=10)victory()}]]);
 }
 function die(){
- if(S.tr){P.hp=maxHp();P.inv=2;say('Entraînement : tu ne peux pas mourir !',2.2);beep(600,.2,'triangle',.06,900);return}
  if(S.pet===9&&!PET.dead&&!G.revived){
   G.revived=true;P.hp=Math.round(maxHp()*.6);P.inv=2;
   say('Le phénix te ressuscite !',2.5);
@@ -668,13 +662,6 @@ function hideOv(){$('ov').classList.add('hide')}
 const dias=()=>'Diamants : '+'◆'.repeat(S.d)+'◇'.repeat(10-S.d);
 function startNew(hc){playIntro(()=>{S=fresh();S.hc=hc;save();P=null;makeIsland();renderPad();hideOv();mode='play'})}
 function resume(s){S=s;P=null;makeIsland();renderPad();hideOv();mode='play'}
-function trainMenu(){
- const n=load(false),lv=n?n.d:0;mode='menu';
- const b=ITH.map((t,j)=>[(j+1)+'. '+t.n,()=>startTrain(j,lv),'alt']);b.push(['Retour',menu,'hc']);
- overlay(`<h2>Mode entraînement</h2><p>Choisis une île pour t'entraîner. Ici, <b>tu ne peux pas mourir</b> et <b>rien n'est perdu</b> : ta vraie partie ne change pas.</p><p>Tu as <b>99 999 pièces</b> pour essayer toutes les armes, les pouvoirs et les animaux de la boutique. Quand tous les monstres sont battus, prends le bateau et ils reviennent.</p><p><small>Les monstres ont la force de ton diamant ${lv+1}.</small></p>`,b);
- $('ov').querySelector('.row')?.classList.add('trg');
-}
-function startTrain(i,lv){const n=load(false);S=Object.assign(fresh(),n||{},{hc:false,tr:true,i,trTh:i,d:Math.min(9,lv),coins:99999});P=null;makeIsland();renderPad();hideOv();mode='play';say('Entraînement : '+ITH[i].n,2)}
 function menu(){
  mode='menu';music('calm');
  const n=load(false),h=load(true),b=[],r=best();
@@ -682,9 +669,7 @@ function menu(){
  b.push(['Nouvelle partie',()=>startNew(false),b.length?'alt':'']);
  if(h)b.push([`Continuer hardcore (diamant ${h.d+1}, île ${h.i+1})`,()=>resume(h),'hc']);
  b.push([h?'Nouvelle partie hardcore':'Mode hardcore',()=>startNew(true),'hc']);
- b.push(['Mode entraînement',trainMenu,'tr']);
  b.push(['Multijoueur',mpMenu,'mp']);
- b.push(['Voir l’histoire',()=>playIntro(menu),'alt']);
  overlay(`<h2>Prêt pour l'aventure ?</h2><p>Trouve les <b>10 diamants</b>. Pour chacun, tu dois traverser <b>17 îles</b> pleines de monstres.</p><p>Les monstres te donnent des pièces. Dépense-les à la boutique pour acheter des armes, des pouvoirs magiques et des animaux de compagnie. Attention, les monstres deviennent de plus en plus forts !</p><p><b>Mode hardcore :</b> les monstres ont 2 fois plus de vie, tapent plus fort et vont plus vite, mais donnent plus de pièces. Tu n'as qu'<b>une seule vie</b> : si tu meurs, tout est perdu.</p>${r?`<p><small>Record hardcore : diamant ${r.d+1}, île ${r.i+1}</small></p>`:''}<div style="margin:10px 0"><b>Difficulté : <span id="difl"></span></b><br><input id="dif" type="range" min="0" max="4" step="1" style="width:80%;accent-color:#c0392b"></div><p><small>Ta partie est sauvegardée automatiquement sur cet appareil.</small></p>`,b);
  {const i=$('dif'),l=$('difl'),up=()=>{l.textContent=DIFN[DIFF];l.style.color=DIFC[DIFF]};i.value=DIFF;up();i.oninput=()=>{DIFF=+i.value;try{localStorage.setItem('diam10diff',DIFF)}catch(e){}up()}}
 }
@@ -1254,8 +1239,8 @@ function drawHUD(){
  miniMap(10,60,170,108);ctx.font='800 13px Nunito,sans-serif';ctx.textAlign='left';ctx.fillStyle='rgba(10,30,50,.72)';ctx.beginPath();ctx.roundRect(10,174,170,26,8);ctx.fill();ctx.fillStyle='#e8c38a';ctx.fillText('Caisses cachées : '+G.crGot+' / '+G.crTot,20,192);if(NET){ctx.fillStyle='rgba(10,30,50,.72)';ctx.beginPath();ctx.roundRect(10,206,170,26,8);ctx.fill();ctx.fillStyle='#8fd8ff';ctx.fillText((NET.code?'Code '+NET.code+' · ':'')+netN()+' joueur'+(netN()>1?'s':''),20,224)}
  topBtns();ctx.fillStyle='#fff';
  ctx.fillText(S.pet>=0?(PET&&PET.dead?'Animal K.O.':PETS[S.pet].n):'Pas d’animal',226,40);
- ctx.textAlign='center';if(S.hc)ctx.fillStyle='#ff6a6a';if(S.tr)ctx.fillStyle='#7dffb0';
- if(NET)ctx.fillStyle='#8fd8ff';ctx.fillText((NET?'MULTI ×'+netN()+' · ':'')+(S.hc?'HARDCORE · ':'')+(S.tr?'ENTRAÎNEMENT · ':'')+G.th.n+' · île '+(G.i+1)+' / '+NI,W/2,20);ctx.fillStyle='#fff';
+ ctx.textAlign='center';if(S.hc)ctx.fillStyle='#ff6a6a';
+ if(NET)ctx.fillStyle='#8fd8ff';ctx.fillText((NET?'MULTI ×'+netN()+' · ':'')+(S.hc?'HARDCORE · ':'')+G.th.n+' · île '+(G.i+1)+' / '+NI,W/2,20);ctx.fillStyle='#fff';
  for(let j=0;j<NI;j++){const x=W/2-(NI-1)*9+j*18;circ(x,36,6,j<G.i?'#ffd23f':j===G.i?'#fff':'rgba(255,255,255,.25)');if(j===NI-1)diamond(x,36,6,j<=G.i?'#7df9ff':'rgba(125,249,255,.4)')}
  for(let j=0;j<10;j++)diamond(W-200+j*14,18,6,j<S.d?'#7df9ff':'rgba(255,255,255,.22)');
  circ(W-196,38,7,'#ffcf3f');ctx.textAlign='left';ctx.fillStyle='#ffcf3f';ctx.font='800 15px Nunito,sans-serif';ctx.fillText(S.coins+' pièces',W-184,43);
@@ -1321,7 +1306,7 @@ function mpHost(){
    NET={send:netSendImpl,host:true,peer,code,conns:new Map(),ci:0,name:'Joueur 1',acc:0,next:2};
    peer.on('open',()=>{
     overlay(`<h2>Partie créée !</h2><p>Donne ce code à tes amis :</p><p style="font:800 44px Nunito,sans-serif;letter-spacing:10px;color:#2f6fd6;margin:8px 0">${code}</p><p>Dans le menu, ils choisissent « Multijoueur », puis « Rejoindre une partie », et tapent ce code. Ils peuvent arriver pendant que tu joues.</p>`,
-     [['Jouer',()=>{const n=load(false)||fresh();n.hc=false;n.tr=false;resume(n)}]]);
+     [['Jouer',()=>{const n=load(false)||fresh();n.hc=false;resume(n)}]]);
    });
    peer.on('connection',c=>hostConn(c));
    peer.on('error',e=>{if(e&&e.type==='unavailable-id'&&tries++<5){peer.destroy();go()}else if(!NET||mode==='menu')mpErr('Impossible de créer la partie. Vérifie ta connexion Internet.');else say('Problème de connexion avec un joueur.',2)});
@@ -1401,7 +1386,7 @@ function guestMsg(o){
  if(o.t==='wel'){NET.ok=true;NET.ci=o.ci|0;NET.name=String(o.n||'').slice(0,20);return}
  if(o.t==='isl'){
   const first=mode==='menu';
-  if(first){const n=load(false)||fresh();S=Object.assign(n,{hc:false,tr:false});P=null;renderPad();hideOv()}
+  if(first){const n=load(false)||fresh();S=Object.assign(n,{hc:false});P=null;renderPad();hideOv()}
   S.d=o.d|0;S.i=o.i|0;makeIsland();
   const sc=scale(G.k);G.mons=(o.ms||[]).map(a=>{const m=mkMon(MON[a[1]]||MON[0],a[2],a[3],sc,!!a[4]);m.id=a[0];m.tx=m.x;m.ty=m.y;return m});
   G.cleared=!!o.cl;
@@ -1480,7 +1465,7 @@ function mpLocalMenu(){
   [['2 joueurs',()=>mpLocal(2),'mp'],['3 joueurs',()=>mpLocal(3),'mp'],['4 joueurs',()=>mpLocal(4),'mp'],['Retour',mpMenu,'alt']]);
 }
 function mpLocal(n){
- const s=load(false)||fresh();s.hc=false;s.tr=false;
+ const s=load(false)||fresh();s.hc=false;
  NET={send:()=>{},host:true,local:true,conns:new Map(),ci:0,name:'Joueur 1',acc:0,code:null};RH.clear();
  resume(s);
  for(let j=1;j<n;j++){const id='L'+(j+1);RH.set(id,{id,local:1,ci:j,n:'Joueur '+(j+1),x:P.x+j*30,y:P.y+30,px:P.x,py:P.y,fx:1,fy:0,hp:maxHp(),mhp:maxHp(),w:S.w,sw:0,room:null,hid:0,cd:0,inv:1,ko:0,hcd:0})}
