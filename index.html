@@ -28,8 +28,13 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #a37a00}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 #ov.picking{position:fixed;z-index:10;touch-action:pan-y;background:rgba(5,25,45,.88);padding:clamp(6px,2vw,20px)}
-.picking .card{max-width:730px;padding:clamp(10px,2vw,20px)}
-.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.picking .card{max-width:940px;padding:clamp(10px,2vw,20px);display:flex;flex-direction:column;max-height:100%;overflow:hidden}
+.roster{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:9px;margin:0;overflow-y:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+.picking .row,.picking h2,.picking .talent{flex:none}
+.picking .talent{background:#f6e8c7;color:#553219;border-radius:10px;padding:8px;font-size:15px;line-height:1.3;margin:6px 0 0}
+.picking .row{margin:8px 0 4px}
+@media(max-width:800px){.roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:440px){.picking .card h2{font-size:21px;margin:0}.picking .talent{padding:4px;font-size:13px}.picking .row{margin:4px 0}.picking .row button{min-height:34px;padding:4px 14px}}
 .roster button{display:flex;align-items:center;gap:12px;position:relative;text-align:left;background:#fffdf6;color:#422b1c;box-shadow:0 3px 0 #c6ac7d;border:3px solid #e8d8b7;padding:9px;min-height:128px}
 .roster button[aria-pressed=true]{border-color:#146b55;background:#edfff3;box-shadow:0 3px 0 #146b55}
 .roster button[aria-pressed=true]:after{content:'✓';position:absolute;top:-7px;right:-5px;color:white;background:#146b55;border-radius:50%;width:23px;text-align:center;line-height:23px}
@@ -42,9 +47,9 @@ button:disabled{opacity:.45;cursor:default}
 .heroStat i{height:7px;border-radius:5px;background:#e6dfcd;overflow:hidden}
 .heroStat i:before{content:'';display:block;width:var(--value);height:100%;background:var(--stat);border-radius:5px}
 .heroStat b{text-align:right}
-@media(max-width:620px){
- .roster{gap:9px;margin:10px 0}.roster button{flex-direction:column;gap:5px;padding:6px}
- #wrap .roster canvas{width:clamp(58px,19vw,90px)}.heroInfo{width:100%;text-align:center}.heroStat{text-align:left;grid-template-columns:44px 1fr 33px;font-size:11px;gap:2px}
+@media(min-width:801px),(max-width:620px){
+ .roster{gap:9px;margin:0}.roster button{flex-direction:column;gap:5px;padding:6px}
+ #wrap .roster canvas{width:clamp(56px,11vh,90px)}.heroInfo{flex:none;width:100%;text-align:center}.heroStat{text-align:left;grid-template-columns:44px 1fr 33px;font-size:11px;gap:2px}
  .heroInfo strong{font-size:20px}.heroInfo small{font-size:12px}
 }
 button.hc{background:#c0392b;color:#fff;box-shadow:0 4px 0 #6e1a10}
@@ -183,10 +188,14 @@ const POW=[
 /* ---------- sauvegarde ---------- */
 // Les indices sont stables pour les sauvegardes et les parties en ligne.
 const HEROES=[
- {name:'Malo',role:'Aventurier',hp:100,power:100,pace:100,color:'#2f6fd6',bg:'#a8defa',look:{skin:0,hair:'#6b3f1a',hs:'short',hat:'band',hatc:'#e74c3c'}},
- {name:'Brann',role:'Colosse',hp:120,power:135,pace:75,color:'#be452e',bg:'#ffc785',look:{skin:2,big:true,hair:'#8b381b',hs:'short',beard:'#8b381b',hat:'band',hatc:'#773420'}},
- {name:'Zélie',role:'Éclaireuse',hp:75,power:100,pace:135,color:'#15805a',bg:'#a3e8cb',look:{skin:3,hair:'#26182a',hs:'long',hat:'cap',hatc:'#178552',shawl:'#ffbd3e'}},
- {name:'Alba',role:'Gardienne',hp:155,power:80,pace:90,color:'#7444b0',bg:'#dbc9ff',look:{skin:1,hair:'#e6c27b',hs:'long',hat:'band',hatc:'#929fc3',shawl:'#5d4a9d'}}
+ {name:'Malo',tip:'Vie, force et vitesse équilibrées.',role:'Aventurier',hp:100,power:100,pace:100,color:'#2f6fd6',bg:'#a8defa',look:{skin:0,hair:'#6b3f1a',hs:'short',hat:'band',hatc:'#e74c3c'}},
+ {name:'Brann',tip:'Des coups puissants et une bonne résistance, mais une marche lente.',role:'Colosse',hp:120,power:135,pace:75,color:'#be452e',bg:'#ffc785',look:{skin:2,big:true,hair:'#8b381b',hs:'short',beard:'#8b381b',hat:'band',hatc:'#773420'}},
+ {name:'Zélie',tip:'Court vite, mais supporte moins de coups.',role:'Éclaireuse',hp:75,power:100,pace:135,color:'#15805a',bg:'#a3e8cb',look:{skin:3,hair:'#26182a',hs:'long',hat:'cap',hatc:'#178552',shawl:'#ffbd3e'}},
+ {name:'Alba',tip:'Résiste mieux aux coups grâce à ses 155 points de vie, mais frappe moins fort.',role:'Gardienne',hp:155,power:80,pace:90,color:'#7444b0',bg:'#dbc9ff',look:{skin:1,hair:'#e6c27b',hs:'long',hat:'band',hatc:'#929fc3',shawl:'#5d4a9d'}},
+ {name:'Grom',role:'Titan',tip:'Frappe 85 % plus fort, mais se déplace à mi-vitesse.',hp:145,power:185,pace:50,color:'#596278',bg:'#ffc9a6',look:{skin:3,big:true,hair:'#37374b',hs:'short',beard:'#37374b',belt:'#ed8731'}},
+ {name:'Lune',role:'Flèche du vent',tip:'Court 70 % plus vite, avec seulement 55 points de vie au départ.',hp:55,power:95,pace:170,color:'#088ba7',bg:'#a8efff',look:{skin:1,hair:'#f3f5ff',hs:'pig',hat:'band',hatc:'#146288',shawl:'#1dc4da'}},
+ {name:'Nox',role:'Duelliste',tip:'Enchaîne les attaques 50 % plus vite, mais chaque coup est moins puissant.',hp:90,power:75,pace:110,rate:1.5,color:'#452459',bg:'#d8bdff',look:{skin:2,hair:'#221938',hs:'bun',hat:'band',hatc:'#cf2945',shawl:'#ac2146'}},
+ {name:'Iris',role:'Druidesse',tip:'Récupère 5 % de sa vie toutes les 5 secondes sans subir de dégâts.',hp:85,power:85,pace:95,regen:.05,color:'#206657',bg:'#cdf5aa',look:{skin:0,hair:'#a84a26',hs:'long',shawl:'#84b849',belt:'#c29b37'}}
 ];
 const heroIndex=i=>Number.isInteger(i)&&i>=0&&i<HEROES.length?i:0;
 const fresh=()=>({heroId:0,d:0,i:0,coins:0,w:0,own:[0],hpL:0,str:0,arm:0,spd:0,fire:0,smoke:0,spin:0,ice:0,zap:0,pot:1,mag:0,pet:-1,pets:[],petL:0,hc:false});
@@ -201,6 +210,19 @@ const heroOf=(id=S.heroId)=>HEROES[heroIndex(id)];
 const maxHp=id=>Math.round(heroOf(id).hp*Math.pow(1.2,S.hpL));
 const dmgMul=id=>heroOf(id).power/100*Math.pow(1.25,S.str);
 const speed=id=>2*heroOf(id).pace*(1+.1*S.spd);
+const attackDelay=(w,id)=>w.cd/(heroOf(id).rate||1);
+function recoverLife(o,dt){
+ const id=o===P?S.heroId:o.heroId,regen=heroOf(id).regen;
+ if(!regen)return;
+ const limit=maxHp(id);
+ if(o.hp<=0||o.ko||o.hp>=limit){o.rest=0;return}
+ o.rest=(o.rest||0)+dt;
+ if(o.rest+1e-8<5)return;
+ o.rest-=5;
+ const points=Math.min(limit-o.hp,Math.round(limit*regen));
+ o.hp+=points;
+ txt(o.x,o.y,'+'+Math.round(points),'#83ff99',4.5);
+}
 const magR=()=>70+45*S.mag;
 const scale=k=>1+k*.12+k*k/900;
 
@@ -237,7 +259,7 @@ function makeIsland(){
  for(let j=0;j<140;j++){const p=randIn(R,.84);G.deco.push({x:p.x,y:p.y,ty:6,s:.7+R()*.6,r:R()*6})}
  const bt=G.shape(0)*.95;G.boat={x:CX+RX*bt,y:CY};
  P={x:CX-RX*.62,y:CY,hp:P?Math.min(maxHp(),P.hp):maxHp(),fx:1,fy:0,cd:0,inv:1,sw:0,swA:0,step:0,pc:POW.map(()=>0),spinT:0,spinTick:0,spinD:0,rot:0};
- if(isLocal())for(const r of RH.values())if(r.local){r.x=P.x+r.ci*25;r.y=P.y+30;r.px=r.x;r.py=r.y;r.room=null;r.mhp=r.hp=maxHp(r.heroId);r.ko=0}
+ if(isLocal())for(const r of RH.values())if(r.local){r.x=P.x+r.ci*25;r.y=P.y+30;r.px=r.x;r.py=r.y;r.room=null;r.mhp=r.hp=maxHp(r.heroId);r.ko=0;r.rest=0}
  PET={x:P.x-30,y:P.y+30,cd:0,hcd:3,ph:0,fx:1,fy:0,atk:0,inv:0,dead:false};PET.hp=petMax();
  // village
  G.blds=[];const sx=P.x,sy=P.y;
@@ -332,7 +354,7 @@ function attack(){
  let ax=P.fx,ay=P.fy;
  if(tg){const l=Math.hypot(tg.x-P.x,tg.y-P.y)||1;ax=(tg.x-P.x)/l;ay=(tg.y-P.y)/l;P.fx=ax;P.fy=ay}
  const A=Math.atan2(ay,ax);
- P.cd=w.cd;
+ P.cd=attackDelay(w);
  if(w.k==='m'){
   P.sw=.18;P.swA=A;
   G.fx.push({ty:'sw',x:P.x,y:P.y,a:A,r:w.r,c:w.c,t:0});
@@ -526,6 +548,7 @@ function update(dt){
  if(sb&&!P.room){const dd=Math.hypot(P.x-sb.x,P.y-(sb.y+sb.h/2+18));if(dd<34&&!P.atShop){P.atShop=true;enterHouse(sb);return}if(dd>60)P.atShop=false}
  P.cd-=dt;P.inv-=dt;P.sw-=dt;P.pc=P.pc.map(c=>c-dt);
  if(hazards(dt))return;
+ recoverLife(P,dt);
  if((keys[' ']||atkHeld||(isLocal()&&near(heroReach(WEAPONS[S.w]))))&&P.cd<=0&&P.spinT<=0)attack();
  if(isLocal())updLocal(dt);
  if(P.spinT>0){P.spinT-=dt;P.spinTick-=dt;P.rot+=dt*22;
@@ -565,7 +588,7 @@ function update(dt){
 }
 function hitPlayer(dm,kx,ky){
  dm=Math.max(1,Math.round(dm*(1-.1*S.arm)*(S.pet===8&&!PET.dead?.75:1)));
- P.hp-=dm;P.inv=.8;P.x+=kx*26;P.y+=ky*26;clampIn(P,.86);
+ P.hp-=dm;P.rest=0;P.inv=.8;P.x+=kx*26;P.y+=ky*26;clampIn(P,.86);
  txt(P.x,P.y,'-'+dm,'#ff5252',4.5);beep(110,.15,'square',.07,70);
  if(P.hp<=0)die();
 }
@@ -713,17 +736,25 @@ function pickHero(title,initial,confirm,done,back){
  mode='menu';
  let selected=heroIndex(initial);
  const el=$('ov');
- const stat=(label,value,unit,color)=>`<span class="heroStat">${label}<i style="--value:${value/1.6}%;--stat:${color}"></i><b>${value}${unit}</b></span>`;
+ const stat=(label,value,unit,color)=>`<span class="heroStat">${label}<i style="--value:${value/2}%;--stat:${color}"></i><b>${value}${unit}</b></span>`;
  const cards=HEROES.map((h,i)=>`<button type="button" data-hero="${i}" aria-pressed="${selected===i}"><canvas aria-hidden="true" width="200" height="250"></canvas><span class="heroInfo"><strong>${h.name}</strong><small>${h.role}</small>${stat('Vie',h.hp,'','#d14c5b')}${stat('Force',h.power,'%','#ce7a14')}${stat('Vitesse',h.pace,'%','#1973ba')}</span></button>`).join('');
  const close=()=>{el.classList.remove('picking');el.scrollTop=0};
- overlay(`<h2>${title}</h2><div class="roster">${cards}</div><small>Valeurs de départ, avant les améliorations de la boutique.</small>`,[
+ overlay(`<h2>${title}</h2><div class="roster">${cards}</div><p class="talent" id="talent" aria-live="polite"></p>`,[
   [confirm,()=>{close();done(selected)}],['Retour',()=>{close();back()},'alt']]);
  el.classList.add('picking');el.scrollTop=0;
  const options=el.querySelectorAll('[data-hero]');
+ function select(i){
+  selected=i;
+  options.forEach((o,j)=>o.setAttribute('aria-pressed',String(j===i)));
+  $('talent').textContent=HEROES[i].name+' · '+HEROES[i].tip;
+ }
  options.forEach((b,i)=>{
   paintPortrait(b.querySelector('canvas'),i);
-  b.onclick=()=>{selected=i;options.forEach((o,j)=>o.setAttribute('aria-pressed',String(j===i)))};
+  b.onclick=()=>select(i);
  });
+ select(selected);
+ options[selected]?.focus?.({preventScroll:true});
+ options[selected]?.scrollIntoView?.({block:'nearest'});
 }
 function startNew(hc){
  pickHero(hc?'Choisis ton héros · Hardcore':'Choisis ton héros',load(hc)?.heroId,'Jouer',id=>{
@@ -1077,6 +1108,48 @@ function heroBody(g,id,sh){
   mk(head,'oct',gold,0,.61,.47,.12,.17,.08);
   const shield=new T.Group();arms[0].add(shield);shield.position.set(0,-.55,.29);
   for(const [z,r,mat] of [[0,.5,gold],[.04,.42,steel],[.08,.18,gold]])mk(shield,'cyl',mat,0,0,z,r,.07,r).rotation.x=Math.PI/2;
+ }else if(id===4){
+  const iron=M('#3c4656'),rim=M('#8997ac'),ember=B('#ffae44');
+  body.scale.x*=1.24;
+  mk(head,'half',iron,0,.49,0,.52,.45,.52);
+  mk(head,'cyl',rim,0,.55,0,.54,.11,.54);
+  mk(head,'oct',ember,0,.64,.51,.11,.16,.07);
+  for(const arm of arms){
+   mk(arm,'dod',iron,0,-.04,0,.38,.32,.4);
+   mk(arm,'cyl',rim,0,-.58,0,.21,.38,.21);
+   mk(arm,'cyl',ember,0,-.6,0,.22,.07,.22);
+  }
+  mk(bodyG,'oct',ember,0,1.02,.34,.15,.23,.09);
+ }else if(id===5){
+  const snow=M('#f9fffd'),sky=M('#3cd1e1');
+  body.scale.x*=.88;
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++)mk(head,'sph',snow,s*(.48+j*.09),.55+j*.1,-.05,.075,.22-j*.03,.08).rotation.z=-s*.55;
+   mk(arms[s<0?0:1],'cyl',sky,0,-.65,0,.16,.2,.16);
+   mk(bodyG,'box',sky,s*.16,.73,-.6,.15,1.15,.06).rotation.x=.64;
+  }
+ }else if(id===6){
+  const cloth=M('#301b42'),silk=M('#db3152');
+  mk(head,'sph',cloth,0,.06,.24,.41,.25,.25);
+  mk(head,'cyl',silk,0,.77,-.16,.22,.09,.22);
+  for(const s of [-1,1]){
+   mk(bodyG,'box',silk,s*.17,.88,.29,.085,.87,.07).rotation.z=s*.48;
+   mk(arms[s<0?0:1],'cyl',cloth,0,-.52,0,.16,.48,.16);
+  }
+  mk(head,'box',silk,.4,.47,-.42,.09,.68,.08).rotation.z=.82;
+ }else if(id===7){
+  const leaf=M('#38964e'),gold=M('#ffe574');
+  mk(head,'cyl',M('#734d29'),0,.55,0,.46,.09,.46);
+  for(let j=-3;j<=3;j++){
+   const a=j*.49;
+   mk(head,'sph',leaf,.44*Math.sin(a),.69,.44*Math.cos(a),.09,.22,.06).rotation.z=-a*.45;
+  }
+  for(let j=0;j<5;j++){
+   const a=j*Math.PI*.4;
+   mk(head,'sph',M('#fff5d4'),.13*Math.cos(a),.62+.13*Math.sin(a),.48,.085,.09,.055);
+  }
+  mk(head,'sph',gold,0,.62,.54,.075);
+  mk(bodyG,'oct',gold,0,1,.39,.09,.15,.07);
  }
  return body;
 }
@@ -1126,7 +1199,7 @@ function buildViewWeapon(){
 }
 function renderViewWeapon(){
  const w=WEAPONS[S.w],swing=P.spinT>0?Math.sin(P.rot)*.55+.45:P.sw>0?Math.sin(Math.PI*(1-P.sw/.18)):0;
- const recoil=w.k==='a'?Math.max(0,Math.min(1,(P.cd-w.cd+.13)/.13)):0;
+ const recoil=w.k==='a'?Math.max(0,Math.min(1,(P.cd-attackDelay(w)+.13)/.13)):0;
  weaponRig.position.set(.75-.55*swing,-.82+Math.sin(P.step)*.035+.23*swing,-2.05+.14*recoil);
  weaponRig.rotation.set(-.30-.36*swing-.17*recoil,.12-.9*swing,-.22+1.12*swing);
  const auto=ren.autoClear;ren.autoClear=false;
@@ -1592,7 +1665,7 @@ function leash(o){if(!isLocal())return;const c=teamC(),dx=o.x-c.x,dy=o.y-c.y,d=M
 function heroReach(w){return w.k==='m'?w.r+18:w.r*.9}
 function nearFrom(o,range){let b=null,bd=1e9;for(const m of G.mons){if((m.room||null)!==(o.room||null))continue;const d=Math.hypot(m.x-o.x,m.y-o.y)-m.r;if(d<range&&d<bd){bd=d;b=m}}return b}
 function heroAttack(r,tg){
- const w=WEAPONS[S.w],dm=w.d*dmgMul(r.heroId);r.cd=w.cd;
+ const w=WEAPONS[S.w],dm=w.d*dmgMul(r.heroId);r.cd=attackDelay(w,r.heroId);
  const A=Math.atan2(tg.y-r.y,tg.x-r.x);r.fx=Math.cos(A);r.fy=Math.sin(A);
  if(w.k==='m'){
   r.sw=.18;G.fx.push({ty:'sw',x:r.x,y:r.y,a:A,r:w.r,c:w.c,t:0});beep(320,.08,'triangle',.04,160);
@@ -1605,7 +1678,7 @@ function heroAttack(r,tg){
 }
 function localHurt(r,dm,kx,ky){
  if(r.inv>0||r.ko>0)return;
- dm=Math.max(1,Math.round(dm*(1-.1*S.arm)));r.hp-=dm;r.inv=.8;r.x+=kx*26;r.y+=ky*26;clampIn(r,.86);
+ dm=Math.max(1,Math.round(dm*(1-.1*S.arm)));r.hp-=dm;r.rest=0;r.inv=.8;r.x+=kx*26;r.y+=ky*26;clampIn(r,.86);
  txt(r.x,r.y,'-'+dm,'#ff5252',4.5);beep(110,.15,'square',.06,70);
  if(r.hp<=0){r.hp=0;r.ko=6;say(r.n+' est K.O. ! Il revient dans 6 secondes.',2.5)}
 }
@@ -1614,6 +1687,7 @@ function updLocal(dt){
   if(!r.local)continue;
   r.w=S.w;r.mhp=maxHp(r.heroId);r.cd-=dt;r.inv-=dt;r.sw-=dt;
   if(r.ko>0){r.ko-=dt;if(r.ko<=0){r.ko=0;r.hp=maxHp(r.heroId);r.x=P.x+20;r.y=P.y+20;r.room=P.room;r.inv=2;say(r.n+' est de retour !',1.8)}continue}
+  recoverLife(r,dt);
   if(r.room!==P.room){r.room=P.room;r.x=P.x+(r.ci-2)*30;r.y=P.y+10}
   let [ix,iy]=localIn(r);const l=Math.hypot(ix,iy);
   if(l>.1){const m=Math.min(1,l);ix/=l;iy/=l;r.x+=ix*speed(r.heroId)*m*dt;r.y+=iy*speed(r.heroId)*m*dt;r.fx=ix;r.fy=iy}
