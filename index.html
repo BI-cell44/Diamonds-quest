@@ -27,6 +27,26 @@ button{font:800 16px Nunito,sans-serif;border:0;border-radius:12px;padding:10px 
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #a37a00}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
+#ov.picking{position:fixed;z-index:10;touch-action:pan-y;background:rgba(5,25,45,.88);padding:clamp(6px,2vw,20px)}
+.picking .card{max-width:730px;padding:clamp(10px,2vw,20px)}
+.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.roster button{display:flex;align-items:center;gap:12px;position:relative;text-align:left;background:#fffdf6;color:#422b1c;box-shadow:0 3px 0 #c6ac7d;border:3px solid #e8d8b7;padding:9px;min-height:128px}
+.roster button[aria-pressed=true]{border-color:#146b55;background:#edfff3;box-shadow:0 3px 0 #146b55}
+.roster button[aria-pressed=true]:after{content:'✓';position:absolute;top:-7px;right:-5px;color:white;background:#146b55;border-radius:50%;width:23px;text-align:center;line-height:23px}
+.picking button:focus-visible{outline:3px solid #285dab;outline-offset:3px}
+#wrap .roster canvas{position:static;width:32%;height:auto;aspect-ratio:4/5;border-radius:8px;flex:none}
+.heroInfo{display:block;flex:1}
+.heroInfo strong{font:400 23px/1 'Lilita One',sans-serif;color:#553219}
+.heroInfo small{display:block;font-size:13px;font-weight:800;opacity:1;margin:2px 0 6px}
+.heroStat{display:grid;grid-template-columns:52px 1fr 36px;align-items:center;gap:4px;font:800 12px/1.5 Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.heroStat i{height:7px;border-radius:5px;background:#e6dfcd;overflow:hidden}
+.heroStat i:before{content:'';display:block;width:var(--value);height:100%;background:var(--stat);border-radius:5px}
+.heroStat b{text-align:right}
+@media(max-width:620px){
+ .roster{gap:9px;margin:10px 0}.roster button{flex-direction:column;gap:5px;padding:6px}
+ #wrap .roster canvas{width:clamp(58px,19vw,90px)}.heroInfo{width:100%;text-align:center}.heroStat{text-align:left;grid-template-columns:44px 1fr 33px;font-size:11px;gap:2px}
+ .heroInfo strong{font-size:20px}.heroInfo small{font-size:12px}
+}
 button.hc{background:#c0392b;color:#fff;box-shadow:0 4px 0 #6e1a10}
 button.mp{background:#2f6fd6;color:#fff;box-shadow:0 4px 0 #1a3f80}
 #mpcode{font:800 28px Nunito,sans-serif;text-transform:uppercase;letter-spacing:6px;text-align:center;width:180px;padding:8px;border-radius:12px;border:3px solid #2f6fd6;margin:6px auto;display:block}
@@ -161,17 +181,26 @@ const POW=[
 ];
 
 /* ---------- sauvegarde ---------- */
-const fresh=()=>({d:0,i:0,coins:0,w:0,own:[0],hpL:0,str:0,arm:0,spd:0,fire:0,smoke:0,spin:0,ice:0,zap:0,pot:1,mag:0,pet:-1,pets:[],petL:0,hc:false});
+// Les indices sont stables pour les sauvegardes et les parties en ligne.
+const HEROES=[
+ {name:'Malo',role:'Aventurier',hp:100,power:100,pace:100,color:'#2f6fd6',bg:'#a8defa',look:{skin:0,hair:'#6b3f1a',hs:'short',hat:'band',hatc:'#e74c3c'}},
+ {name:'Brann',role:'Colosse',hp:120,power:135,pace:75,color:'#be452e',bg:'#ffc785',look:{skin:2,big:true,hair:'#8b381b',hs:'short',beard:'#8b381b',hat:'band',hatc:'#773420'}},
+ {name:'Zélie',role:'Éclaireuse',hp:75,power:100,pace:135,color:'#15805a',bg:'#a3e8cb',look:{skin:3,hair:'#26182a',hs:'long',hat:'cap',hatc:'#178552',shawl:'#ffbd3e'}},
+ {name:'Alba',role:'Gardienne',hp:155,power:80,pace:90,color:'#7444b0',bg:'#dbc9ff',look:{skin:1,hair:'#e6c27b',hs:'long',hat:'band',hatc:'#929fc3',shawl:'#5d4a9d'}}
+];
+const heroIndex=i=>Number.isInteger(i)&&i>=0&&i<HEROES.length?i:0;
+const fresh=()=>({heroId:0,d:0,i:0,coins:0,w:0,own:[0],hpL:0,str:0,arm:0,spd:0,fire:0,smoke:0,spin:0,ice:0,zap:0,pot:1,mag:0,pet:-1,pets:[],petL:0,hc:false});
 let S;
 const key=hc=>hc?'diam10hc':'diam10';
-function save(){if(isGuest()){try{const o=load(false)||fresh();localStorage.setItem(key(false),JSON.stringify(Object.assign({},S,{d:o.d,i:o.i,hc:false})))}catch(e){}return}try{localStorage.setItem(key(S.hc),JSON.stringify(S))}catch(e){}}
-function load(hc){try{const t=JSON.parse(localStorage.getItem(key(hc)));if(t&&typeof t.d=='number')return Object.assign(fresh(),t,{hc:!!hc})}catch(e){}return null}
+function save(){if(isGuest()){try{const o=load(false)||fresh();localStorage.setItem(key(false),JSON.stringify(Object.assign({},S,{d:o.d,i:o.i,hc:false,heroId:o.heroId})))}catch(e){}return}try{localStorage.setItem(key(S.hc),JSON.stringify(S))}catch(e){}}
+function load(hc){try{const t=JSON.parse(localStorage.getItem(key(hc)));if(t&&typeof t.d=='number')return Object.assign(fresh(),t,{hc:!!hc,heroId:heroIndex(t.heroId)})}catch(e){}return null}
 function best(){try{return JSON.parse(localStorage.getItem('diam10best'))}catch(e){return null}}
 S=load(false)||fresh();
 
-const maxHp=()=>Math.round(100*Math.pow(1.2,S.hpL));
-const dmgMul=()=>Math.pow(1.25,S.str);
-const speed=()=>200*(1+.1*S.spd);
+const heroOf=(id=S.heroId)=>HEROES[heroIndex(id)];
+const maxHp=id=>Math.round(heroOf(id).hp*Math.pow(1.2,S.hpL));
+const dmgMul=id=>heroOf(id).power/100*Math.pow(1.25,S.str);
+const speed=id=>2*heroOf(id).pace*(1+.1*S.spd);
 const magR=()=>70+45*S.mag;
 const scale=k=>1+k*.12+k*k/900;
 
@@ -208,7 +237,7 @@ function makeIsland(){
  for(let j=0;j<140;j++){const p=randIn(R,.84);G.deco.push({x:p.x,y:p.y,ty:6,s:.7+R()*.6,r:R()*6})}
  const bt=G.shape(0)*.95;G.boat={x:CX+RX*bt,y:CY};
  P={x:CX-RX*.62,y:CY,hp:P?Math.min(maxHp(),P.hp):maxHp(),fx:1,fy:0,cd:0,inv:1,sw:0,swA:0,step:0,pc:POW.map(()=>0),spinT:0,spinTick:0,spinD:0,rot:0};
- if(isLocal())for(const r of RH.values())if(r.local){r.x=P.x+r.ci*25;r.y=P.y+30;r.px=r.x;r.py=r.y;r.room=null;r.hp=maxHp();r.ko=0}
+ if(isLocal())for(const r of RH.values())if(r.local){r.x=P.x+r.ci*25;r.y=P.y+30;r.px=r.x;r.py=r.y;r.room=null;r.mhp=r.hp=maxHp(r.heroId);r.ko=0}
  PET={x:P.x-30,y:P.y+30,cd:0,hcd:3,ph:0,fx:1,fy:0,atk:0,inv:0,dead:false};PET.hp=petMax();
  // village
  G.blds=[];const sx=P.x,sy=P.y;
@@ -398,13 +427,13 @@ function nextIsland(){
 }
 
 /* ---------- animal ---------- */
-function petMax(){return Math.round(maxHp()*.6*(1+.15*(S.petL||0))*(S.pet===8?2:1))}
+function petMax(){return Math.round(Math.round(100*Math.pow(1.2,S.hpL))*.6*(1+.15*(S.petL||0))*(S.pet===8?2:1))}
 function hurtPet(dm){if(PET.dead||PET.inv>0||S.pet<0||mode!=='play')return;PET.inv=.8;PET.mhp=petMax();dm=Math.max(1,Math.round(dm));PET.hp-=dm;txt(PET.x,PET.y,'-'+dm,'#ffb0b0',3.5);
  if(PET.hp<=0){PET.dead=true;PET.hp=0;for(let j=0;j<20;j++)G.fx.push({ty:'p',x:PET.x,y:PET.y,z:1,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,vz:6+Math.random()*6,t:0,c:j%2?PETS[S.pet].c:'#ffffff'});say(PETS[S.pet].n+' est K.O. ! Il reviendra sur la prochaine île.',2.6);beep(300,.4,'triangle',.06,90)}}
 function updPet(dt){
  if((PET.room||null)!==(P.room||null)){PET.room=P.room;PET.x=P.x-20;PET.y=P.y+20}
  const pt=PETS[S.pet],e=PET;e.ph+=dt;e.cd-=dt;e.atk-=dt;e.inv-=dt;
- const dm=pt.d*dmgMul()*Math.pow(1.3,S.petL)*(1+G.k*.04);
+ const dm=pt.d*dmgMul(0)*Math.pow(1.3,S.petL)*(1+G.k*.04);
  let tg=null,bd=1e9;for(const m of G.mons){const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<380&&d<bd){bd=d;tg=m}}
  let gx=P.x-P.fx*36,gy=P.y-P.fy*24+18,spd=260;
  if(tg&&pt.k==='m'){gx=tg.x;gy=tg.y;spd=290}
@@ -469,7 +498,7 @@ function hazards(dt){
   for(const h of G.holes){h.x+=h.vx*dt;h.y+=h.vy*dt;
    if(!inside(h.x,h.y,.74)||Math.hypot(h.x-sx,h.y-sy)<430){h.x-=h.vx*dt*2;h.y-=h.vy*dt*2;const a=Math.atan2(CY-h.y,CX-h.x)+(Math.random()-.5)*1.5,v=Math.hypot(h.vx,h.vy);h.vx=Math.cos(a)*v;h.vy=Math.sin(a)*v}
    for(const m of G.mons.slice()){if(m.room||m.boss||FLY.has(m.mid)||m.hide)continue;if(Math.hypot(m.x-h.x,m.y-h.y)<h.r*.7){if(isGuest())continue;txt(m.x,m.y,'Plouf !','#ffd23f',3);kill(m)}}
-   if(isLocal())for(const r of RH.values())if(r.local&&!r.ko&&!r.room&&Math.hypot(r.x-h.x,r.y-h.y)<h.r*.7){r.x=sx+20;r.y=sy+30;localHurt(r,maxHp()*.2,0,0)}
+   if(isLocal())for(const r of RH.values())if(r.local&&!r.ko&&!r.room&&Math.hypot(r.x-h.x,r.y-h.y)<h.r*.7){r.x=sx+20;r.y=sy+30;localHurt(r,maxHp(r.heroId)*.2,0,0)}
    if(!P.room&&Math.hypot(P.x-h.x,P.y-h.y)<h.r*.7){
     P.inv=0;const dm=maxHp()*.2;P.x=sx;P.y=sy;G.fade=.9;camT.set(wx(P.x),0,wz(P.y));say('Tu es tombé dans un trou ! Attention, ils se déplacent.',2.8);beep(300,.5,'sine',.07,60);
     hitPlayer(dm/Math.max(.1,(1-.1*S.arm)*(S.pet===8&&!PET.dead?.75:1)),0,0);if(mode!=='play')return 1;
@@ -478,7 +507,7 @@ function hazards(dt){
  }
  if(G.th.spiky&&!P.room&&P.inv<=0){
   for(const o of G.obs){if(o.ty!==14)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<o.r+19){const k=d||1;txt(P.x,P.y,'Aïe !','#7dff7d',4.8);hitPlayer(maxHp()*.07+3,(P.x-o.x)/k,(P.y-o.y)/k);if(mode!=='play')return 1;break}}
-  if(isLocal())for(const r of RH.values()){if(!r.local||r.ko||r.inv>0)continue;for(const o of G.obs){if(o.ty===14&&Math.hypot(r.x-o.x,r.y-o.y)<o.r+19){localHurt(r,maxHp()*.07+3,0,0);break}}}
+  if(isLocal())for(const r of RH.values()){if(!r.local||r.ko||r.inv>0)continue;for(const o of G.obs){if(o.ty===14&&Math.hypot(r.x-o.x,r.y-o.y)<o.r+19){localHurt(r,maxHp(r.heroId)*.07+3,0,0);break}}}
  }
  return 0;
 }
@@ -660,14 +689,57 @@ function overlay(html,btns){
 }
 function hideOv(){$('ov').classList.add('hide')}
 const dias=()=>'Diamants : '+'◆'.repeat(S.d)+'◇'.repeat(10-S.d);
-function startNew(hc){playIntro(()=>{S=fresh();S.hc=hc;save();P=null;makeIsland();renderPad();hideOv();mode='play'})}
+// Les portraits sont calculés une seule fois avec les modèles du jeu.
+const portraits=[];
+function paintPortrait(canvas,id){
+ if(!portraits[id]){
+  const h=heroOf(id),sceneP=new T.Scene(),group=new T.Group();
+  sceneP.background=new T.Color(h.bg);
+  sceneP.add(new T.HemisphereLight(0xfff6e5,0xa7bdd3,.8));
+  const keyLight=new T.DirectionalLight(0xfff2db,.95);keyLight.position.set(-3,6,5);sceneP.add(keyLight);
+  sceneP.add(group);heroBody(group,id,h.color);group.rotation.y=-.32;
+  const source=ren.domElement,aspect=source.width/source.height;
+  const camera=new T.OrthographicCamera(-1.6*aspect,1.6*aspect,1.6,-1.6,.1,30);
+  camera.position.set(0,3.3,9);camera.lookAt(0,2.52,0);
+  ren.render(sceneP,camera);
+  const c=document.createElement('canvas');c.width=200;c.height=250;
+  const width=source.height*.8;
+  c.getContext('2d').drawImage(source,(source.width-width)/2,0,width,source.height,0,0,c.width,c.height);
+  portraits[id]=c;
+ }
+ canvas.getContext('2d').drawImage(portraits[id],0,0);
+}
+function pickHero(title,initial,confirm,done,back){
+ mode='menu';
+ let selected=heroIndex(initial);
+ const el=$('ov');
+ const stat=(label,value,unit,color)=>`<span class="heroStat">${label}<i style="--value:${value/1.6}%;--stat:${color}"></i><b>${value}${unit}</b></span>`;
+ const cards=HEROES.map((h,i)=>`<button type="button" data-hero="${i}" aria-pressed="${selected===i}"><canvas aria-hidden="true" width="200" height="250"></canvas><span class="heroInfo"><strong>${h.name}</strong><small>${h.role}</small>${stat('Vie',h.hp,'','#d14c5b')}${stat('Force',h.power,'%','#ce7a14')}${stat('Vitesse',h.pace,'%','#1973ba')}</span></button>`).join('');
+ const close=()=>{el.classList.remove('picking');el.scrollTop=0};
+ overlay(`<h2>${title}</h2><div class="roster">${cards}</div><small>Valeurs de départ, avant les améliorations de la boutique.</small>`,[
+  [confirm,()=>{close();done(selected)}],['Retour',()=>{close();back()},'alt']]);
+ el.classList.add('picking');el.scrollTop=0;
+ const options=el.querySelectorAll('[data-hero]');
+ options.forEach((b,i)=>{
+  paintPortrait(b.querySelector('canvas'),i);
+  b.onclick=()=>{selected=i;options.forEach((o,j)=>o.setAttribute('aria-pressed',String(j===i)))};
+ });
+}
+function startNew(hc){
+ pickHero(hc?'Choisis ton héros · Hardcore':'Choisis ton héros',load(hc)?.heroId,'Jouer',id=>{
+  playIntro(()=>{S=fresh();S.hc=hc;S.heroId=id;save();P=null;makeIsland();renderPad();hideOv();mode='play'},id)
+ },menu);
+}
+function continueWithHero(s){
+ pickHero('Reprendre avec quel héros ?',s.heroId,'Continuer',id=>{s.heroId=id;resume(s);save()},menu);
+}
 function resume(s){S=s;P=null;makeIsland();renderPad();hideOv();mode='play'}
 function menu(){
  mode='menu';music('calm');
  const n=load(false),h=load(true),b=[],r=best();
- if(n&&(n.d||n.i||n.coins))b.push([`Continuer (diamant ${n.d+1}, île ${n.i+1})`,()=>resume(n)]);
+ if(n&&(n.d||n.i||n.coins||n.heroId))b.push([`Continuer (diamant ${n.d+1}, île ${n.i+1})`,()=>continueWithHero(n)]);
  b.push(['Nouvelle partie',()=>startNew(false),b.length?'alt':'']);
- if(h)b.push([`Continuer hardcore (diamant ${h.d+1}, île ${h.i+1})`,()=>resume(h),'hc']);
+ if(h)b.push([`Continuer hardcore (diamant ${h.d+1}, île ${h.i+1})`,()=>continueWithHero(h),'hc']);
  b.push([h?'Nouvelle partie hardcore':'Mode hardcore',()=>startNew(true),'hc']);
  b.push(['Multijoueur',mpMenu,'mp']);
  overlay(`<h2>Prêt pour l'aventure ?</h2><p>Trouve les <b>10 diamants</b>. Pour chacun, tu dois traverser <b>17 îles</b> pleines de monstres.</p><p>Les monstres te donnent des pièces. Dépense-les à la boutique pour acheter des armes, des pouvoirs magiques et des animaux de compagnie. Attention, les monstres deviennent de plus en plus forts !</p><p><b>Mode hardcore :</b> les monstres ont 2 fois plus de vie, tapent plus fort et vont plus vite, mais donnent plus de pièces. Tu n'as qu'<b>une seule vie</b> : si tu meurs, tout est perdu.</p>${r?`<p><small>Record hardcore : diamant ${r.d+1}, île ${r.i+1}</small></p>`:''}<div style="margin:10px 0"><b>Difficulté : <span id="difl"></span></b><br><input id="dif" type="range" min="0" max="4" step="1" style="width:80%;accent-color:#c0392b"></div><p><small>Ta partie est sauvegardée automatiquement sur cet appareil.</small></p>`,b);
@@ -983,12 +1055,38 @@ function person3D(par,o){
  return v;
 }
 
-function buildPlayer(g,wi,sh){
- g=g||playerO;if(wi==null)wi=S.w;sh=sh||HC[MYC()];
+function heroBody(g,id,sh){
+ const h=heroOf(id);
+ const body=person3D(g,{age:1,top:sh,pants:'#3b2a1a',boots:'#2a1a10',belt:'#f4c542',...h.look});
+ const {head,arms,bodyG}=body.userData;
+ if(id===1){
+  const bronze=M('#bd7132');mk(head,'half',M('#734830'),0,.51,0,.49,.37,.49);
+  for(const s of [-1,1]){
+   mk(head,'cone',M('#ffebb4'),s*.51,.8,0,.14,.56,.14).rotation.z=-s*.69;
+   mk(arms[s<0?0:1],'sph',bronze,0,0,0,.29,.2,.3);
+  }
+  body.scale.x*=1.14;
+ }else if(id===2){
+  mk(head,'sph',M('#ffe497'),.32,.86,-.1,.08,.32,.11).rotation.z=-.42;
+  mk(bodyG,'box',M('#ffbd3e'),-.18,.7,-.43,.22,1.12,.06).rotation.x=.32;
+  body.scale.x*=.9;
+ }else if(id===3){
+  const steel=M('#94aaca',{metalness:.18,roughness:.55}),gold=M('#ffce56');
+  mk(head,'half',steel,0,.5,0,.49,.44,.49);
+  mk(head,'sph',M('#9d3e87'),0,1,-.08,.095,.2,.39);
+  mk(head,'oct',gold,0,.61,.47,.12,.17,.08);
+  const shield=new T.Group();arms[0].add(shield);shield.position.set(0,-.55,.29);
+  for(const [z,r,mat] of [[0,.5,gold],[.04,.42,steel],[.08,.18,gold]])mk(shield,'cyl',mat,0,0,z,r,.07,r).rotation.x=Math.PI/2;
+ }
+ return body;
+}
+const playerColor=()=>NET?HC[MYC()]:heroOf().color;
+function buildPlayer(g,wi,sh,id=S.heroId){
+ g=g||playerO;if(wi==null)wi=S.w;sh=sh||playerColor();
  while(g.children.length)g.remove(g.children[0]);
- g.userData.w=wi;g.userData.ci=sh;
+ g.userData.w=wi;g.userData.ci=sh;g.userData.heroId=id;
  shadow(g,1.3);
- const body=person3D(g,{age:1,skin:0,top:sh,pants:'#3b2a1a',boots:'#2a1a10',hair:'#6b3f1a',hs:'short',hat:'band',hatc:'#e74c3c',belt:'#f4c542'});g.userData.body=body;g.userData.legs=body.userData.legs;
+ const body=heroBody(g,id,sh);g.userData.body=body;g.userData.legs=body.userData.legs;
  const hand=new T.Group();hand.position.set(0,-.9,.1);body.userData.arms[1].add(hand);body.userData.arms[1].rotation.x=-.5;g.userData.hand=hand;
  const w=WEAPONS[wi];
  if(g===playerO)buildViewWeapon();
@@ -999,8 +1097,8 @@ function buildPlayer(g,wi,sh){
 function buildViewWeapon(){
  while(weaponRig.children.length)weaponRig.remove(weaponRig.children[0]);
  const w=WEAPONS[S.w],g=weaponRig;
- const leather=M('#56351f',{roughness:.82}),skin=M('#ffd2a1'),guard=M('#d6a64c',{metalness:.45,roughness:.36});
- mk(g,'box',M(HC[MYC()]),0,-.8,.12,.43,1.0,.38);
+ const leather=M('#56351f',{roughness:.82}),skin=M(SKIN[heroOf().look.skin]),guard=M('#d6a64c',{metalness:.45,roughness:.36});
+ mk(g,'box',M(playerColor()),0,-.8,.12,.43,1.0,.38);
  mk(g,'sph',skin,0,-.22,.04,.24,.31,.22);
  if(S.w===6){
   mk(g,'cyl',leather,0,.25,0,.09,1.65,.09);mk(g,'cyl',guard,0,.98,0,.13,.13,.13);
@@ -1128,7 +1226,7 @@ function sync3D(dt){
  for(const c of G.crates)if(c.open&&c.o3.visible)c.o3.visible=false;
  for(const b of G.blds){if(b.mat)b.mat.material.opacity=.35+.3*Math.sin(t*4);if(b.vil){b.vil.position.y=Math.abs(Math.sin(t*3+b.x))*.12*(b.vis?0:1);b.vil.rotation.y=b.vis?0:Math.sin(t*2+b.x)*.4;const pu=b.vil.userData.p&&b.vil.userData.p.userData;if(pu){pu.arms[1].rotation.z=b.vis?.12:2.6+Math.sin(t*8)*.4;pu.head.rotation.y=Math.sin(t*1.3+b.x)*.3}}if(b.fire){const k=1+Math.sin(t*13)*.15;b.fire.scale.set(.6*k,1.2/k,.4*k)}}
  // joueur
- if(playerO.userData.w!==S.w||playerO.userData.ci!==HC[MYC()])buildPlayer();
+ if(playerO.userData.w!==S.w||playerO.userData.ci!==playerColor()||playerO.userData.heroId!==S.heroId)buildPlayer();
  syncHeroes(dt);
  playerO.position.set(wx(P.x),GY,wz(P.y));
  const ud=playerO.userData;
@@ -1232,7 +1330,7 @@ function miniMap(x0,y0,w,h){
 function drawHUD(){
  ctx.fillStyle='rgba(10,30,50,.72)';ctx.fillRect(0,0,W,54);
  const mh=maxHp(),hw=200;
- ctx.fillStyle='#fff';ctx.font='800 13px Nunito,sans-serif';ctx.textAlign='left';ctx.fillText('VIE',14,20);
+ ctx.fillStyle='#fff';ctx.font='800 13px Nunito,sans-serif';ctx.textAlign='left';ctx.fillText(heroOf().name+' · VIE',14,20);
  ctx.fillStyle='#3a1010';ctx.fillRect(14,26,hw,14);ctx.fillStyle=P.hp/mh<.3?'#ff4040':'#ff5a7a';ctx.fillRect(14,26,hw*Math.max(0,P.hp)/mh,14);
  ctx.fillStyle='#fff';ctx.fillText(Math.max(0,Math.ceil(P.hp))+' / '+mh,20,38);
  ctx.fillText('Potions : '+S.pot,226,20);
@@ -1295,9 +1393,9 @@ function mpErr(t){NET&&NET.peer&&NET.peer.destroy();NET=null;RH.clear();mode='me
 function mpMenu(){
  mode='menu';
  overlay(`<h2>Multijoueur</h2><p>Joue avec tes amis jusqu'à <b>4 joueurs</b> : tous sur le même écran, ou chacun sur son appareil en ligne.</p><p>Plus vous êtes nombreux, plus les monstres sont forts : <b>2 fois</b> plus forts à 2 joueurs, <b>3 fois</b> à 3 et <b>4 fois</b> à 4.</p><p><small>En ligne, celui qui crée la partie est le chef : c'est sa partie qui avance, et c'est lui qui prend le bateau. Les autres gardent leurs pièces, leurs armes et leurs animaux. Pour jouer en ligne, il faut Internet.</small></p>`,
-  [['Sur le même écran',mpLocalMenu,'mp'],['En ligne : créer une partie',mpHost,'mp'],['En ligne : rejoindre une partie',mpJoinMenu,'mp'],['Retour',menu,'alt']]);
+  [['Sur le même écran',mpLocalMenu,'mp'],['En ligne : créer une partie',()=>pickHero('Choisis ton héros',load(false)?.heroId,'Créer la partie',mpHost,mpMenu),'mp'],['En ligne : rejoindre une partie',mpJoinMenu,'mp'],['Retour',menu,'alt']]);
 }
-function mpHost(){
+function mpHost(heroId){
  overlay('<h2>Multijoueur</h2><p>Création de la partie…</p>',[['Annuler',()=>mpErr('Partie annulée.')]]);
  loadPeer().then(()=>{
   let tries=0;
@@ -1306,7 +1404,7 @@ function mpHost(){
    NET={send:netSendImpl,host:true,peer,code,conns:new Map(),ci:0,name:'Joueur 1',acc:0,next:2};
    peer.on('open',()=>{
     overlay(`<h2>Partie créée !</h2><p>Donne ce code à tes amis :</p><p style="font:800 44px Nunito,sans-serif;letter-spacing:10px;color:#2f6fd6;margin:8px 0">${code}</p><p>Dans le menu, ils choisissent « Multijoueur », puis « Rejoindre une partie », et tapent ce code. Ils peuvent arriver pendant que tu joues.</p>`,
-     [['Jouer',()=>{const n=load(false)||fresh();n.hc=false;resume(n)}]]);
+     [['Jouer',()=>{const n=load(false)||fresh();n.hc=false;n.heroId=heroId;resume(n);save()}]]);
    });
    peer.on('connection',c=>hostConn(c));
    peer.on('error',e=>{if(e&&e.type==='unavailable-id'&&tries++<5){peer.destroy();go()}else if(!NET||mode==='menu')mpErr('Impossible de créer la partie. Vérifie ta connexion Internet.');else say('Problème de connexion avec un joueur.',2)});
@@ -1316,14 +1414,14 @@ function mpHost(){
 }
 function mpJoinMenu(){
  overlay(`<h2>Rejoindre une partie</h2><p>Tape le code que t'a donné le chef de la partie :</p><input id="mpcode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">`,
-  [['Rejoindre',()=>{const v=($('mpcode').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(v.length===4)mpJoin(v)},'mp'],['Retour',mpMenu,'alt']]);
+  [['Rejoindre',()=>{const v=($('mpcode').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(v.length===4)pickHero('Choisis ton héros',load(false)?.heroId,'Rejoindre',id=>mpJoin(v,id),mpJoinMenu)},'mp'],['Retour',mpMenu,'alt']]);
  setTimeout(()=>{const i=$('mpcode');if(i){i.focus();i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('ov').querySelector('button').click()})}},50);
 }
-function mpJoin(code){
+function mpJoin(code,heroId){
  overlay('<h2>Rejoindre une partie</h2><p>Connexion à la partie '+code+'…</p>',[['Annuler',()=>mpErr('Connexion annulée.')]]);
  loadPeer().then(()=>{
   const peer=new Peer();
-  NET={send:netSendImpl,host:false,peer,code,ci:1,name:'',acc:0,np:2};
+  NET={send:netSendImpl,host:false,peer,code,heroId,ci:1,name:'',acc:0,np:2};
   const to=setTimeout(()=>{if(NET&&!NET.ok)mpErr('Partie '+code+' introuvable. Vérifie le code, et que le chef de la partie a bien le jeu ouvert.')},15000);
   peer.on('open',()=>{
    const c=peer.connect(PID(code),{reliable:true});NET.conn=c;
@@ -1360,7 +1458,7 @@ function hostMsg(c,o){
   return;
  }
  if(!r)return;
- if(o.t==='me'){Object.assign(r,{x:+o.x||0,y:+o.y||0,fx:+o.fx||0,fy:+o.fy||1,hp:+o.hp||0,mhp:+o.mhp||1,w:o.w|0,sw:o.sw?1:0,room:o.room?1:0,hid:o.hid?1:0,st:+o.st||0})}
+ if(o.t==='me'){Object.assign(r,{x:+o.x||0,y:+o.y||0,fx:+o.fx||0,fy:+o.fy||1,hp:+o.hp||0,mhp:+o.mhp||1,w:o.w|0,heroId:heroIndex(o.heroId),sw:o.sw?1:0,room:o.room?1:0,hid:o.hid?1:0,st:+o.st||0})}
  else if(o.t==='hit'){const m=G.mons.find(x=>x.id===o.id);if(m)hostHurt(m,+o.dm||0,+o.kx||0,+o.ky||0)}
  else if(o.t==='frz'){for(const id2 of (o.ids||[])){const m=G.mons.find(x=>x.id===id2);if(m){m.frz=Math.max(m.frz,Math.min(6,+o.d||0));m.ag=true}}}
  else if(o.t==='pick'){if(G.dia&&!G.got&&mode==='play')gotDiamond()}
@@ -1386,7 +1484,7 @@ function guestMsg(o){
  if(o.t==='wel'){NET.ok=true;NET.ci=o.ci|0;NET.name=String(o.n||'').slice(0,20);return}
  if(o.t==='isl'){
   const first=mode==='menu';
-  if(first){const n=load(false)||fresh();S=Object.assign(n,{hc:false});P=null;renderPad();hideOv()}
+  if(first){const n=load(false)||fresh();S=Object.assign(n,{hc:false,heroId:heroIndex(NET.heroId)});P=null;renderPad();hideOv()}
   S.d=o.d|0;S.i=o.i|0;makeIsland();
   const sc=scale(G.k);G.mons=(o.ms||[]).map(a=>{const m=mkMon(MON[a[1]]||MON[0],a[2],a[3],sc,!!a[4]);m.id=a[0];m.tx=m.x;m.ty=m.y;return m});
   G.cleared=!!o.cl;
@@ -1402,7 +1500,7 @@ function guestMsg(o){
   if(o.dia){if(!G.dia)G.dia={x:o.dia[0],y:o.dia[1],t:0}}else if(G.dia){G.dia=null}
   const seen=new Set();
   for(const h of (o.h||[])){if(h[0]===NET.ci)continue;seen.add(h[0]);let r=RH.get(h[0]);if(!r){r={id:h[0],ci:h[0]};RH.set(h[0],r)}
-   Object.assign(r,{n:String(h[1]).slice(0,20),x:h[2],y:h[3],fx:h[4],fy:h[5],hp:h[6],mhp:h[7],room:h[8],w:h[9],sw:h[10]});if(r.px==null){r.px=r.x;r.py=r.y}}
+   Object.assign(r,{n:String(h[1]).slice(0,20),x:h[2],y:h[3],fx:h[4],fy:h[5],hp:h[6],mhp:h[7],room:h[8],w:h[9],sw:h[10],heroId:heroIndex(h[11])});if(r.px==null){r.px=r.x;r.py=r.y}}
   for(const k of [...RH.keys()])if(!seen.has(k))RH.delete(k);
   return;
  }
@@ -1432,11 +1530,11 @@ function netTick(dt){
    m:G.mons.map(m=>[m.id,R2(m.x),R2(m.y),Math.ceil(m.hp),Math.ceil(m.mhp),m.frz>0?1:0,m.hit>0?1:0,m.room?1:0]),
    s:G.shots.filter(s=>s.en).map(s=>[R2(s.x),R2(s.y),R2(s.vx),R2(s.vy),s.c==='#ff3ca0'?1:0]),
    dia:G.dia&&!G.got?[R2(G.dia.x),R2(G.dia.y)]:0,
-   h:[[0,NET.name,R2(P.x),R2(P.y),+P.fx.toFixed(2),+P.fy.toFixed(2),Math.ceil(P.hp),maxHp(),P.room?1:0,S.w,P.sw>0?1:0]].concat([...RH.values()].map(r=>[r.ci,r.n,R2(r.x),R2(r.y),r.fx,r.fy,Math.ceil(r.hp),r.mhp,r.room,r.w,r.sw]))};
+   h:[[0,NET.name,R2(P.x),R2(P.y),+P.fx.toFixed(2),+P.fy.toFixed(2),Math.ceil(P.hp),maxHp(),P.room?1:0,S.w,P.sw>0?1:0,S.heroId]].concat([...RH.values()].map(r=>[r.ci,r.n,R2(r.x),R2(r.y),r.fx,r.fy,Math.ceil(r.hp),r.mhp,r.room,r.w,r.sw,r.heroId]))};
   NET.send(st);
  }else if(NET.ok&&NET.conn&&mode!=='menu'){
   const sm=G.smoke;
-  NET.conn.send({t:'me',x:Math.round(P.x),y:Math.round(P.y),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),hp:Math.ceil(P.hp),mhp:maxHp(),w:S.w,sw:P.sw>0?1:0,room:P.room?1:0,hid:sm&&Math.hypot(P.x-sm.x,P.y-sm.y)<sm.r?1:0});
+  NET.conn.send({t:'me',x:Math.round(P.x),y:Math.round(P.y),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),hp:Math.ceil(P.hp),mhp:maxHp(),w:S.w,heroId:S.heroId,sw:P.sw>0?1:0,room:P.room?1:0,hid:sm&&Math.hypot(P.x-sm.x,P.y-sm.y)<sm.r?1:0});
  }
 }
 // NET.send : le chef envoie à tous, l'invité au chef
@@ -1444,7 +1542,7 @@ function netSendImpl(o){if(!NET)return;if(NET.host){for(const c of NET.conns.val
 // ---- héros des autres joueurs en 3D
 function syncHeroes(dt){
  for(const r of RH.values()){
-  if(!r.o3||r.o3.userData.w!==r.w){if(r.o3)scene.remove(r.o3);r.o3=new T.Group();buildPlayer(r.o3,r.w|0,HC[r.ci]||'#888');scene.add(r.o3)}
+  if(!r.o3||r.o3.userData.w!==r.w||r.o3.userData.heroId!==heroIndex(r.heroId)){if(r.o3)scene.remove(r.o3);r.o3=new T.Group();buildPlayer(r.o3,r.w|0,HC[r.ci]||'#888',heroIndex(r.heroId));scene.add(r.o3)}
   if(r.px==null){r.px=r.x;r.py=r.y}
   const k=Math.min(1,dt*12),ox=r.px,oy=r.py;r.px+=(r.x-r.px)*k;r.py+=(r.y-r.py)*k;
   const mv=Math.hypot(r.px-ox,r.py-oy);r.step=(r.step||0)+(mv>.3?dt*10:0);
@@ -1462,14 +1560,23 @@ let joy2={x:0,y:0,on:false,id:null};const J2X=W-120;
 const isLocal=()=>!!(NET&&NET.local);
 function mpLocalMenu(){
  overlay(`<h2>Sur le même écran</h2><p>Combien de joueurs ?</p><p style="text-align:left"><b>Joueur 1</b> : touches Z Q S D (ou W A S D), ou le joystick de gauche.<br><b>Joueur 2</b> : flèches du clavier, ou le joystick de droite sur tablette.<br><b>Joueur 3</b> : touches I J K L. <b>Joueur 4</b> : touches T F G H.<br>Une manette branchée contrôle le joueur 2, puis 3, puis 4.</p><p><small>Tout le monde attaque tout seul quand un monstre est proche. Vous partagez les pièces et la boutique. Sur tablette, on peut jouer à 2.</small></p>`,
-  [['2 joueurs',()=>mpLocal(2),'mp'],['3 joueurs',()=>mpLocal(3),'mp'],['4 joueurs',()=>mpLocal(4),'mp'],['Retour',mpMenu,'alt']]);
+  [['2 joueurs',()=>chooseTeam(2),'mp'],['3 joueurs',()=>chooseTeam(3),'mp'],['4 joueurs',()=>chooseTeam(4),'mp'],['Retour',mpMenu,'alt']]);
 }
-function mpLocal(n){
- const s=load(false)||fresh();s.hc=false;
+function chooseTeam(n){
+ const ids=[load(false)?.heroId??0];
+ function choose(j){
+  pickHero('Joueur '+(j+1)+' · Choisis ton héros',ids[j]??j,j===n-1?'Jouer':'Suivant',id=>{
+   ids[j]=id;if(j+1<n)choose(j+1);else mpLocal(n,ids);
+  },()=>j?choose(j-1):mpLocalMenu());
+ }
+ choose(0);
+}
+function mpLocal(n,ids=[]){
+ const s=load(false)||fresh();s.hc=false;s.heroId=heroIndex(ids[0]??s.heroId);
  NET={send:()=>{},host:true,local:true,conns:new Map(),ci:0,name:'Joueur 1',acc:0,code:null};RH.clear();
  resume(s);
- for(let j=1;j<n;j++){const id='L'+(j+1);RH.set(id,{id,local:1,ci:j,n:'Joueur '+(j+1),x:P.x+j*30,y:P.y+30,px:P.x,py:P.y,fx:1,fy:0,hp:maxHp(),mhp:maxHp(),w:S.w,sw:0,room:null,hid:0,cd:0,inv:1,ko:0,hcd:0})}
- makeIsland();
+ for(let j=1;j<n;j++){const id='L'+(j+1);RH.set(id,{id,local:1,heroId:heroIndex(ids[j]),ci:j,n:'Joueur '+(j+1),x:P.x+j*30,y:P.y+30,px:P.x,py:P.y,fx:1,fy:0,hp:maxHp(),mhp:maxHp(),w:S.w,sw:0,room:null,hid:0,cd:0,inv:1,ko:0,hcd:0})}
+ makeIsland();save();
  say(n+' joueurs ! Les monstres sont '+n+' fois plus forts.',3);
 }
 function localIn(r){
@@ -1485,7 +1592,7 @@ function leash(o){if(!isLocal())return;const c=teamC(),dx=o.x-c.x,dy=o.y-c.y,d=M
 function heroReach(w){return w.k==='m'?w.r+18:w.r*.9}
 function nearFrom(o,range){let b=null,bd=1e9;for(const m of G.mons){if((m.room||null)!==(o.room||null))continue;const d=Math.hypot(m.x-o.x,m.y-o.y)-m.r;if(d<range&&d<bd){bd=d;b=m}}return b}
 function heroAttack(r,tg){
- const w=WEAPONS[S.w],dm=w.d*dmgMul();r.cd=w.cd;
+ const w=WEAPONS[S.w],dm=w.d*dmgMul(r.heroId);r.cd=w.cd;
  const A=Math.atan2(tg.y-r.y,tg.x-r.x);r.fx=Math.cos(A);r.fy=Math.sin(A);
  if(w.k==='m'){
   r.sw=.18;G.fx.push({ty:'sw',x:r.x,y:r.y,a:A,r:w.r,c:w.c,t:0});beep(320,.08,'triangle',.04,160);
@@ -1505,11 +1612,11 @@ function localHurt(r,dm,kx,ky){
 function updLocal(dt){
  for(const r of RH.values()){
   if(!r.local)continue;
-  r.w=S.w;r.mhp=maxHp();r.cd-=dt;r.inv-=dt;r.sw-=dt;
-  if(r.ko>0){r.ko-=dt;if(r.ko<=0){r.ko=0;r.hp=maxHp();r.x=P.x+20;r.y=P.y+20;r.room=P.room;r.inv=2;say(r.n+' est de retour !',1.8)}continue}
+  r.w=S.w;r.mhp=maxHp(r.heroId);r.cd-=dt;r.inv-=dt;r.sw-=dt;
+  if(r.ko>0){r.ko-=dt;if(r.ko<=0){r.ko=0;r.hp=maxHp(r.heroId);r.x=P.x+20;r.y=P.y+20;r.room=P.room;r.inv=2;say(r.n+' est de retour !',1.8)}continue}
   if(r.room!==P.room){r.room=P.room;r.x=P.x+(r.ci-2)*30;r.y=P.y+10}
   let [ix,iy]=localIn(r);const l=Math.hypot(ix,iy);
-  if(l>.1){const m=Math.min(1,l);ix/=l;iy/=l;r.x+=ix*speed()*m*dt;r.y+=iy*speed()*m*dt;r.fx=ix;r.fy=iy}
+  if(l>.1){const m=Math.min(1,l);ix/=l;iy/=l;r.x+=ix*speed(r.heroId)*m*dt;r.y+=iy*speed(r.heroId)*m*dt;r.fx=ix;r.fy=iy}
   clampIn(r,.86);collide(r,14);leash(r);
   if(r.cd<=0){const tg=nearFrom(r,heroReach(WEAPONS[S.w]));if(tg)heroAttack(r,tg)}
   if(G.dia&&!G.got&&Math.hypot(r.x-G.dia.x,r.y-G.dia.y)<30)gotDiamond();
@@ -1575,9 +1682,9 @@ function buildIntro3D(){
  const cam3=new T.PerspectiveCamera(45,W/H,.5,400);
  IS={S3,O,cam3,hemi,dl,sea};
 }
-function playIntro(done){
+function playIntro(done,id=S.heroId){
  hideOv();mode='intro';
- try{if(!IS)buildIntro3D()}catch(e){console.error(e);mode='menu';done();return}
+ try{if(!IS)buildIntro3D();buildPlayer(IS.O.hero,3,heroOf(id).color,id)}catch(e){console.error(e);mode='menu';done();return}
  const wrap=$('wrap'),c=document.createElement('canvas');c.width=W;c.height=H;c.style.zIndex='5';wrap.appendChild(c);
  const x=c.getContext('2d'),sk=document.createElement('button');
  sk.textContent='Passer ›';sk.style.cssText='position:absolute;right:12px;bottom:12px;z-index:6;font-size:15px;padding:8px 16px;min-height:40px';wrap.appendChild(sk);
