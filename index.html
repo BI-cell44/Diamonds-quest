@@ -52,6 +52,41 @@ button:disabled{opacity:.45;cursor:default}
  #wrap .roster canvas{width:clamp(56px,11vh,90px)}.heroInfo{flex:none;width:100%;text-align:center}.heroStat{text-align:left;grid-template-columns:44px 1fr 33px;font-size:11px;gap:2px}
  .heroInfo strong{font-size:20px}.heroInfo small{font-size:12px}
 }
+/* Création du personnage */
+.picking .row .customize{background:#176853;color:#fff;box-shadow:0 4px 0 #0b4034}
+#ov.creator .card{max-width:730px}
+.creator .workshop{display:grid;grid-template-columns:194px 1fr;gap:20px;align-items:center;text-align:left;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 8px;min-height:0}
+.creator .identity{padding:12px;background:#f3e5c4;border-radius:16px;text-align:center}
+.creator .preview{display:flex;align-items:center;justify-content:center;gap:6px}
+#wrap .creator canvas{position:static;width:clamp(72px,13vw,100px);height:auto;aspect-ratio:4/5;border-radius:12px;box-shadow:0 3px 0 #c6ac7d}
+.creator .workshop button{min-width:34px;min-height:36px;padding:3px 6px;font-size:21px;border-radius:10px}
+.creator .identity small{display:block;font-weight:800;opacity:1;margin:8px 0}
+#heroName{font:800 16px Nunito,sans-serif;color:#422b1c;background:#fffdf6;width:100%;border:2px solid #c6ac7d;border-radius:10px;padding:8px;text-align:center;user-select:text;-webkit-user-select:text}
+.creator .budget{background:#173b53;color:white;border-radius:12px;padding:10px 12px;font-weight:800;font-variant-numeric:tabular-nums}
+.creator .budget b{color:#ffdc67}
+.creator .meter{height:10px;background:#45677b;border-radius:8px;display:flex;gap:0;overflow:hidden;margin-top:6px}
+.creator .budget small{display:block;font-size:13px;opacity:1;margin-top:5px}
+.creator .criteria{display:grid;gap:9px;margin-top:10px}
+.creator .criterion{display:grid;grid-template-columns:65px 36px minmax(40px,1fr) 36px 52px;align-items:center;gap:8px;font-weight:800;color:var(--tone)}
+.creator .criterion output{text-align:right;font-size:17px;font-variant-numeric:tabular-nums}
+.creator .criterion button{background:#fffaf0;color:var(--tone);border:2px solid #dfcdac;box-shadow:0 2px 0 #c6ac7d}
+.creator .criterion input{width:100%;accent-color:var(--tone);margin:0;height:40px;touch-action:none;cursor:pointer}
+.creator .detail{font-size:13px;line-height:1.35;margin-top:10px}
+@media(max-width:620px){
+ .picking .row{gap:7px}.picking .row button{font-size:14px;padding:7px 10px}
+ .picking .row .customize{order:-1;flex-basis:100%}
+ .creator .workshop{grid-template-columns:1fr;gap:10px;padding:7px 4px;align-items:start}
+ .creator .identity{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 12px;padding:8px}
+ .creator .preview{grid-row:span 2;gap:4px}#wrap .creator canvas{width:62px}
+ .creator .identity small{margin:0;align-self:end}
+ .creator .criterion{grid-template-columns:54px 34px minmax(26px,1fr) 34px 46px;gap:5px;font-size:14px}
+ .creator .criterion output{font-size:15px}
+}
+@media(max-height:460px){
+ .creator .workshop{align-items:start;gap:9px;padding:5px}
+ .creator .criteria{gap:3px;margin-top:6px}
+ .creator .detail{margin-top:5px}
+}
 button.hc{background:#c0392b;color:#fff;box-shadow:0 4px 0 #6e1a10}
 button.mp{background:#2f6fd6;color:#fff;box-shadow:0 4px 0 #1a3f80}
 #mpcode{font:800 28px Nunito,sans-serif;text-transform:uppercase;letter-spacing:6px;text-align:center;width:180px;padding:8px;border-radius:12px;border:3px solid #2f6fd6;margin:6px auto;display:block}
@@ -96,6 +131,7 @@ kbd{background:#fff;color:#333;border-radius:5px;padding:0 6px;font:800 13px Nun
 <div id="pad"></div>
 </div>
 <section class="help">
+<div><h3>Créer mon personnage</h3>Au choix des héros, répartis 300 points entre vie, force et vitesse. Avec <b>Équilibrer</b>, tu obtiens 100 points dans chaque critère.</div>
 <div><h3>Bouger</h3>Flèches, <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Sur tablette, glisse ton doigt sur le jeu.</div>
 <div><h3>Combattre</h3>Garde <kbd>Espace</kbd> appuyé pour frapper le monstre le plus proche. <kbd>F</kbd> boit une potion.</div>
 <div><h3>Pouvoirs</h3><kbd>E</kbd> feu, <kbd>R</kbd> fumée, <kbd>T</kbd> tourbillon, <kbd>G</kbd> glace, <kbd>C</kbd> éclair. Il faut d'abord les acheter à la boutique.</div>
@@ -197,7 +233,29 @@ const HEROES=[
  {name:'Nox',role:'Duelliste',tip:'Enchaîne les attaques 50 % plus vite, mais chaque coup est moins puissant.',hp:90,power:75,pace:110,rate:1.5,color:'#452459',bg:'#d8bdff',look:{skin:2,hair:'#221938',hs:'bun',hat:'band',hatc:'#cf2945',shawl:'#ac2146'}},
  {name:'Iris',role:'Druidesse',tip:'Récupère 5 % de sa vie toutes les 5 secondes sans subir de dégâts.',hp:85,power:85,pace:95,regen:.05,color:'#206657',bg:'#cdf5aa',look:{skin:0,hair:'#a84a26',hs:'long',shawl:'#84b849',belt:'#c29b37'}}
 ];
-const heroIndex=i=>Number.isInteger(i)&&i>=0&&i<HEROES.length?i:0;
+// Les huit héros gardent leurs numéros. Un profil créé est autonome, y compris à 4 joueurs.
+const HERO_TOTAL=300,HERO_MIN=50,HERO_MAX=HERO_TOTAL-2*HERO_MIN;
+const profileCache=new Map();
+function customHero(id){
+ if(typeof id!=='string'||id.length>40)return null;
+ if(profileCache.has(id))return profileCache.get(id);
+ const match=/^c:(\d):(\d{2,3}):(\d{2,3}):(\d{2,3}):([\p{L}\p{M}\d '’_-]{0,14})$/u.exec(id);
+ if(!match)return null;
+ const [style,hp,power,pace]=match.slice(1,5).map(Number),model=HEROES[style];
+ if(!model||Math.min(hp,power,pace)<HERO_MIN||hp+power+pace!==HERO_TOTAL)return null;
+ // L'apparence ne confère ni la régénération d'Iris ni la cadence de Nox.
+ const h={style,hp,power,pace,name:match[5].trim()||'Mon héros',color:model.color,bg:model.bg,look:model.look,
+  tip:'Vie '+hp+' · Force '+power+' % · Vitesse '+pace+' %'};
+ if(profileCache.size>=24)profileCache.delete(profileCache.keys().next().value);
+ profileCache.set(id,h);
+ return h;
+}
+function heroIndex(i){
+ if(Number.isInteger(i)&&i>=0&&i<HEROES.length)return i;
+ return customHero(i)?i:0;
+}
+// Le nom saisi reste sur l'appareil.
+const sharedHero=id=>typeof id==='string'?id.slice(0,id.lastIndexOf(':')+1):id;
 const fresh=()=>({heroId:0,d:0,i:0,coins:0,w:0,own:[0],hpL:0,str:0,arm:0,spd:0,fire:0,smoke:0,spin:0,ice:0,zap:0,pot:1,mag:0,pet:-1,pets:[],petL:0,hc:false});
 let S;
 const key=hc=>hc?'diam10hc':'diam10';
@@ -206,7 +264,7 @@ function load(hc){try{const t=JSON.parse(localStorage.getItem(key(hc)));if(t&&ty
 function best(){try{return JSON.parse(localStorage.getItem('diam10best'))}catch(e){return null}}
 S=load(false)||fresh();
 
-const heroOf=(id=S.heroId)=>HEROES[heroIndex(id)];
+const heroOf=(id=S.heroId)=>customHero(id)||HEROES[heroIndex(id)];
 const maxHp=id=>Math.round(heroOf(id).hp*Math.pow(1.2,S.hpL));
 const dmgMul=id=>heroOf(id).power/100*Math.pow(1.25,S.str);
 const speed=id=>2*heroOf(id).pace*(1+.1*S.spd);
@@ -745,7 +803,90 @@ function paintPortrait(canvas,id){
  }
  canvas.getContext('2d').drawImage(portraits[id],0,0);
 }
-function pickHero(title,initial,confirm,done,back){
+function createHero(initial,confirm,done,back,slot){
+ const el=$('ov'),storage='diam10creator'+slot;
+ let saved=customHero(initial);
+ if(!saved)try{saved=customHero(localStorage.getItem(storage))}catch(e){}
+ let style=saved?.style??heroIndex(initial);
+ const points=saved?[saved.hp,saved.power,saved.pace]:[HERO_MIN,HERO_MIN,HERO_MIN];
+ const labels=['Vie','Force','Vitesse'],colors=['#bc344d','#ad570a','#146bb1'];
+ const left=()=>HERO_TOTAL-points.reduce((a,b)=>a+b,0);
+ const rows=labels.map((label,j)=>`<div class="criterion" style="--tone:${colors[j]}">
+  <label for="stat${j}">${label}</label>
+  <button type="button" id="less${j}" aria-label="Diminuer la ${label.toLowerCase()}">−</button>
+  <input id="stat${j}" type="range" min="${HERO_MIN}" max="${HERO_MAX}" step="1">
+  <button type="button" id="more${j}" aria-label="Augmenter la ${label.toLowerCase()}">+</button>
+  <output id="value${j}" for="stat${j}"></output></div>`).join('');
+ const close=()=>{el.classList.remove('creator');el.classList.remove('picking');el.scrollTop=0};
+ function finish(){
+  if(left()!==0)return;
+  const name=$('heroName').value.normalize('NFC').replace(/[^\p{L}\p{M}\d '’_-]/gu,'').trim().slice(0,14);
+  const id=['c',style,...points,name].join(':');
+  if(!customHero(id))return;
+  try{localStorage.setItem(storage,id)}catch(e){}
+  close();done(id);
+ }
+ overlay(`<h2>Crée ton personnage</h2>
+  <div class="workshop">
+   <div class="identity">
+    <div class="preview">
+     <button id="prevStyle" type="button" aria-label="Apparence précédente">‹</button>
+     <canvas id="lookPreview" width="200" height="250" aria-hidden="true"></canvas>
+     <button id="nextStyle" type="button" aria-label="Apparence suivante">›</button>
+    </div>
+    <small id="lookLabel" aria-live="polite"></small>
+    <input id="heroName" aria-label="Nom du personnage" maxlength="14" placeholder="Mon héros" autocomplete="off" spellcheck="false">
+   </div>
+   <div>
+    <div class="budget">
+     <div aria-live="polite"><b id="used"></b> / ${HERO_TOTAL} points · <span id="available"></span></div>
+     <div class="meter" aria-hidden="true">${colors.map((c,j)=>`<i id="part${j}" style="background:${c}"></i>`).join('')}</div>
+     <small id="budgetTip"></small>
+    </div>
+    <div class="criteria">${rows}</div>
+    <div class="detail">100 points donnent la valeur normale. Chaque critère garde au moins ${HERO_MIN} points. L’apparence ne donne aucun pouvoir spécial.</div>
+   </div>
+  </div>`,[[confirm,finish],['Équilibrer',()=>{points.fill(HERO_TOTAL/3);refresh()},'mp'],['Retour',()=>{close();back()},'alt']]);
+ el.classList.add('picking');el.classList.add('creator');el.scrollTop=0;
+ const name=$('heroName');
+ name.value=saved?.name||'';
+ name.onkeydown=e=>e.stopPropagation();
+ function showStyle(offset){
+  style=(style+offset+HEROES.length)%HEROES.length;
+  paintPortrait($('lookPreview'),style);
+  $('lookLabel').textContent='Apparence '+(style+1)+' / '+HEROES.length+' · '+HEROES[style].name;
+ }
+ $('prevStyle').onclick=()=>showStyle(-1);
+ $('nextStyle').onclick=()=>showStyle(1);
+ function refresh(){
+  const free=left();
+  $('used').textContent=HERO_TOTAL-free;
+  $('available').textContent=free?free+' à répartir':'Prêt !';
+  $('budgetTip').textContent=free?'Distribue tous tes points avec les curseurs ou les boutons.':'Baisse une valeur pour récupérer des points.';
+  el.querySelector('[data-b="0"]').disabled=free!==0;
+  points.forEach((v,j)=>{
+   const unit=j?' %':'';
+   $('value'+j).textContent=v+unit;
+   $('part'+j).style.width=v/HERO_TOTAL*100+'%';
+   $('stat'+j).value=v;
+   $('stat'+j).setAttribute('aria-valuetext',v+unit);
+   $('less'+j).disabled=v<=HERO_MIN;
+   $('more'+j).disabled=free===0;
+  });
+ }
+ points.forEach((_,j)=>{
+  function set(v){
+   points[j]=Math.max(HERO_MIN,Math.min(points[j]+left(),Math.round(v)));
+   refresh();
+  }
+  $('stat'+j).oninput=e=>set(+e.target.value);
+  $('less'+j).onclick=()=>set(points[j]-1);
+  $('more'+j).onclick=()=>set(points[j]+1);
+ });
+ showStyle(0);refresh();
+ $('nextStyle').focus?.({preventScroll:true});
+}
+function pickHero(title,initial,confirm,done,back,slot=0){
  mode='menu';
  let selected=heroIndex(initial);
  const el=$('ov');
@@ -753,13 +894,17 @@ function pickHero(title,initial,confirm,done,back){
  const cards=HEROES.map((h,i)=>`<button type="button" data-hero="${i}" aria-pressed="${selected===i}"><canvas aria-hidden="true" width="200" height="250"></canvas><span class="heroInfo"><strong>${h.name}</strong><small>${h.role}</small>${stat('Vie',h.hp,'','#d14c5b')}${stat('Force',h.power,'%','#ce7a14')}${stat('Vitesse',h.pace,'%','#1973ba')}</span></button>`).join('');
  const close=()=>{el.classList.remove('picking');el.scrollTop=0};
  overlay(`<h2>${title}</h2><div class="roster">${cards}</div><p class="talent" id="talent" aria-live="polite"></p>`,[
-  [confirm,()=>{close();done(selected)}],['Retour',()=>{close();back()},'alt']]);
+  [confirm,()=>{close();done(selected)}],
+  ['Créer mon personnage',()=>createHero(selected,confirm,done,()=>pickHero(title,selected,confirm,done,back,slot),slot),'customize'],
+  ['Retour',()=>{close();back()},'alt']]);
  el.classList.add('picking');el.scrollTop=0;
  const options=el.querySelectorAll('[data-hero]');
  function select(i){
   selected=i;
   options.forEach((o,j)=>o.setAttribute('aria-pressed',String(j===i)));
-  $('talent').textContent=HEROES[i].name+' · '+HEROES[i].tip;
+  const h=heroOf(i);
+  $('talent').textContent=h.name+' · '+h.tip;
+  el.querySelector('[data-b="1"]').textContent=h.style!=null?'Modifier mon personnage':'Créer mon personnage';
  }
  options.forEach((b,i)=>{
   paintPortrait(b.querySelector('canvas'),i);
@@ -1101,6 +1246,7 @@ function person3D(par,o){
 
 function heroBody(g,id,sh){
  const h=heroOf(id);
+ id=h.style??id;
  const body=person3D(g,{age:1,top:sh,pants:'#3b2a1a',boots:'#2a1a10',belt:'#f4c542',...h.look});
  const {head,arms,bodyG}=body.userData;
  if(id===1){
@@ -1447,7 +1593,7 @@ function miniMap(x0,y0,w,h){
 function drawHUD(){
  ctx.fillStyle='rgba(10,30,50,.72)';ctx.fillRect(0,0,W,54);
  const mh=maxHp(),hw=200;
- ctx.fillStyle='#fff';ctx.font='800 13px Nunito,sans-serif';ctx.textAlign='left';ctx.fillText(heroOf().name+' · VIE',14,20);
+ ctx.fillStyle='#fff';ctx.font='800 13px Nunito,sans-serif';ctx.textAlign='left';ctx.fillText(heroOf().name+' · VIE',14,20,hw);
  ctx.fillStyle='#3a1010';ctx.fillRect(14,26,hw,14);ctx.fillStyle=P.hp/mh<.3?'#ff4040':'#ff5a7a';ctx.fillRect(14,26,hw*Math.max(0,P.hp)/mh,14);
  ctx.fillStyle='#fff';ctx.fillText(Math.max(0,Math.ceil(P.hp))+' / '+mh,20,38);
  ctx.fillText('Potions : '+S.pot,226,20);
@@ -1715,11 +1861,11 @@ function netTick(dt){
    m:G.mons.map(m=>[m.id,R2(m.x),R2(m.y),Math.ceil(m.hp),Math.ceil(m.mhp),m.frz>0?1:0,m.hit>0?1:0,m.room?1:0]),
    s:G.shots.filter(s=>s.en).map(s=>[R2(s.x),R2(s.y),R2(s.vx),R2(s.vy),s.c==='#ff3ca0'?1:0]),
    dia:G.dia&&!G.got?[R2(G.dia.x),R2(G.dia.y)]:0,
-   h:[[0,NET.name,R2(P.x),R2(P.y),+P.fx.toFixed(2),+P.fy.toFixed(2),Math.ceil(P.hp),maxHp(),roomId(P),S.w,P.sw>0?1:0,S.heroId,+!!P.ko,P.progress||0]].concat([...RH.values()].map(r=>[r.ci,r.n,R2(r.x),R2(r.y),r.fx,r.fy,Math.ceil(r.hp),r.mhp,r.room,r.w,r.sw,r.heroId,+!!r.ko,r.progress||0]))};
+   h:[[0,NET.name,R2(P.x),R2(P.y),+P.fx.toFixed(2),+P.fy.toFixed(2),Math.ceil(P.hp),maxHp(),roomId(P),S.w,P.sw>0?1:0,sharedHero(S.heroId),+!!P.ko,P.progress||0]].concat([...RH.values()].map(r=>[r.ci,r.n,R2(r.x),R2(r.y),r.fx,r.fy,Math.ceil(r.hp),r.mhp,r.room,r.w,r.sw,sharedHero(r.heroId),+!!r.ko,r.progress||0]))};
   NET.send(st);
  }else if(NET.ok&&NET.conn&&mode!=='menu'){
   const sm=G.smoke;
-  NET.conn.send({t:'me',round:NET.round,life:NET.life,active:mode==='play',ko:!!P.ko,x:Math.round(P.x),y:Math.round(P.y),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),hp:Math.ceil(P.hp),mhp:maxHp(),w:S.w,heroId:S.heroId,sw:P.sw>0?1:0,room:roomId(P),hid:sm&&Math.hypot(P.x-sm.x,P.y-sm.y)<sm.r?1:0});
+  NET.conn.send({t:'me',round:NET.round,life:NET.life,active:mode==='play',ko:!!P.ko,x:Math.round(P.x),y:Math.round(P.y),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),hp:Math.ceil(P.hp),mhp:maxHp(),w:S.w,heroId:sharedHero(S.heroId),sw:P.sw>0?1:0,room:roomId(P),hid:sm&&Math.hypot(P.x-sm.x,P.y-sm.y)<sm.r?1:0});
  }
 }
 // NET.send : le chef envoie à tous, l'invité au chef
@@ -1752,7 +1898,7 @@ function chooseTeam(n){
  function choose(j){
   pickHero('Joueur '+(j+1)+' · Choisis ton héros',ids[j]??j,j===n-1?'Jouer':'Suivant',id=>{
    ids[j]=id;if(j+1<n)choose(j+1);else mpLocal(n,ids);
-  },()=>j?choose(j-1):mpLocalMenu());
+  },()=>j?choose(j-1):mpLocalMenu(),j);
  }
  choose(0);
 }
